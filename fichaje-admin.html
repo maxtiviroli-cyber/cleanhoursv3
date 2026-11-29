@@ -132,6 +132,59 @@ textarea.inp{height:auto;min-height:110px;padding:10px 12px;line-height:1.45;res
 body.solo-ver [data-acc], body.solo-ver [data-pers], body.solo-ver #btn-val-todos, body.solo-ver #btn-nueva-pers,
 body.solo-ver #btn-nuevo-sector, body.solo-ver #btn-nuevo-lugar { display: none !important; }
 .ir-inicio{text-decoration:none;color:inherit}
+
+/* Horarios */
+.sem-nav{display:flex;align-items:center;gap:6px}
+.sem-nav .t{min-width:190px;text-align:center;font-weight:700}
+.info-disp{font-size:13px;color:var(--sub);margin-bottom:10px;line-height:1.6}
+table.hor{width:100%;border-collapse:collapse;min-width:980px;font-size:13px}
+table.hor th{font-weight:600;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--s0);text-align:center;font-size:12px;white-space:nowrap}
+table.hor th.hoy{color:var(--green)}
+table.hor th:first-child,table.hor td:first-child{text-align:left;position:sticky;left:0;background:var(--crust);z-index:2}
+table.hor td{padding:4px;border-bottom:1px solid #232336;vertical-align:top}
+table.hor td.nom{padding:8px 10px;min-width:170px}
+table.hor td.nom b{display:block;font-size:14px}
+table.hor td.tot{font-family:var(--mono);color:var(--yellow);text-align:right;padding:8px 10px;white-space:nowrap}
+.celda{width:100%;min-height:62px;border-radius:9px;border:1px solid var(--s0);background:var(--base);padding:6px 7px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.celda.edit:hover{border-color:var(--mauve)}
+.celda.hoy{border-color:rgba(166,227,161,.5)}
+.celda .tu{font-family:var(--mono);font-size:13px;line-height:1.3}
+.celda .tu.libre{font-family:var(--sans);color:var(--muted)}
+.celda .tu.vac{font-family:var(--sans);color:var(--blue)}
+.celda .tu.aus{font-family:var(--sans);color:var(--peach)}
+.celda .tu.vacia{color:var(--s2)}
+.celda .di{font-size:11px;line-height:1.3;border-radius:5px;padding:1px 5px;align-self:flex-start}
+.di.ok{background:rgba(166,227,161,.12);color:var(--green)}
+.di.no{background:rgba(243,139,168,.12);color:var(--red)}
+.di.falta{background:rgba(249,226,175,.10);color:var(--yellow)}
+.celda.choca{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.celda .fi{font-size:11px;color:var(--peach);font-family:var(--mono)}
+.seg{display:inline-flex;border:1px solid var(--s1);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{height:38px;padding:0 12px;border:0;background:none;color:var(--sub);font-weight:600}
+.seg button+button{border-left:1px solid var(--s1)}
+.seg button.on{background:var(--s0);color:var(--text)}
+.chips-pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips-pl button{height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--s1);background:var(--base);font-size:13px}
+.chips-pl button:hover{border-color:var(--mauve)}
+.horas2{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center;margin-top:8px}
+.horas2 span{font-size:13px;color:var(--sub)}
+.horas2 .inp{font-family:var(--mono)}
+.aviso-fila{border-bottom:1px solid var(--s0);padding:10px 0;display:flex;gap:10px;align-items:flex-start}
+.aviso-fila .tx{flex:1;font-size:14px;line-height:1.5}
+.aviso-fila.visto{opacity:.55}
+/* Control */
+.ctl{background:var(--mantle);border:1px solid var(--s0);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.ctl-cab{display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap;background:var(--s0)}
+.ctl-cab .nom{font-weight:700;font-size:16px;margin-right:auto}
+.ctl-k{display:flex;gap:8px;flex-wrap:wrap}
+.ctl-k div{background:var(--base);border:1px solid var(--s1);border-radius:9px;padding:4px 10px;text-align:center;min-width:82px}
+.ctl-k b{display:block;font-family:var(--mono);font-size:17px}
+.ctl-k span{font-size:11px;color:var(--sub)}
+.ctl-k .rojo b{color:var(--red)}.ctl-k .amar b{color:var(--yellow)}.ctl-k .verde b{color:var(--green)}
+table.ctl-t{width:100%;border-collapse:collapse;font-size:13px}
+table.ctl-t td,table.ctl-t th{padding:7px 12px;border-top:1px solid var(--s0);text-align:left;vertical-align:top}
+table.ctl-t th{color:var(--muted);font-weight:500;font-size:12px}
+table.ctl-t .m{font-family:var(--mono);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -161,6 +214,8 @@ body.solo-ver #btn-nuevo-sector, body.solo-ver #btn-nuevo-lugar { display: none 
     <button data-tab="tramos" class="on">Fichajes</button>
     <button data-tab="personal">Personal</button>
     <button data-tab="lugares">Sectores y lugares</button>
+    <button data-tab="horarios">Horarios</button>
+    <button data-tab="control">Control horario</button>
   </nav>
   <main>
     <!-- ---------- Fichajes ---------- -->
@@ -206,6 +261,31 @@ body.solo-ver #btn-nuevo-sector, body.solo-ver #btn-nuevo-lugar { display: none 
         </div>
       </div>
       <div id="lista-sectores"></div>
+    </section>
+
+    <!-- ---------- Horarios ---------- -->
+    <section class="panel" id="p-horarios">
+      <div class="barra">
+        <div class="sem-nav"><button class="btn" id="h-ant" aria-label="Semana anterior">‹</button><span class="t" id="h-rango"></span><button class="btn" id="h-sig" aria-label="Semana siguiente">›</button><button class="btn" id="h-hoy">Esta semana</button></div>
+        <button class="btn" id="h-copiar" data-acc="copiar">Copiar semana anterior</button>
+        <button class="btn" id="h-plant" data-acc="plantillas">Plantillas</button>
+        <button class="btn der" id="h-avisos">Avisos</button>
+      </div>
+      <div class="info-disp" id="h-info"></div>
+      <div class="tabla-wrap" id="h-tabla"></div>
+      <p class="ayuda" style="margin-top:10px">Pulsa una casilla para poner o cambiar el turno. Debajo del turno se ve la disponibilidad que ha indicado la persona: <span class="di ok" style="padding:1px 5px;border-radius:5px">verde</span> puede, <span class="di no" style="padding:1px 5px;border-radius:5px">rojo</span> no puede, <span class="di falta" style="padding:1px 5px;border-radius:5px">amarillo</span> sin indicar. Borde rojo: el turno no encaja con su disponibilidad.</p>
+    </section>
+
+    <!-- ---------- Control horario ---------- -->
+    <section class="panel" id="p-control">
+      <div class="filtros">
+        <div><label for="c-desde">Desde</label><input class="inp" type="date" id="c-desde"></div>
+        <div><label for="c-hasta">Hasta</label><input class="inp" type="date" id="c-hasta"></div>
+        <div><label>&nbsp;</label><div class="seg" id="c-rapido"><button data-r="sem">Esta semana</button><button data-r="sem-1">Semana pasada</button><button data-r="mes">Este mes</button><button data-r="mes-1">Mes pasado</button></div></div>
+        <div><button class="btn" id="c-act">Actualizar</button></div>
+      </div>
+      <p class="ayuda">Compara el horario previsto con lo fichado, solo para las personas con «Controlar horario» (se marca en Personal). Margen: 10 minutos. Solo lo ve la oficina.</p>
+      <div id="c-cuerpo"></div>
     </section>
   </main>
 </div>
@@ -403,11 +483,13 @@ document.querySelector('nav.tabs').addEventListener('click', function (ev) {
   document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.getAttribute('data-tab')); });
   var t = b.getAttribute('data-tab');
   if (t === 'tramos') cargarTramos();
+  else if (t === 'horarios') cargarHorarios();
+  else if (t === 'control') cargarControl();
   else cargarEstructura().then(t === 'personal' ? pintarPersonal : pintarLugares).catch(function (e) { toast(textoError(e), true); });
 });
 
 /* ================= Modal ================= */
-function abrirModal(html) { $('modal').innerHTML = html; $('modal-fondo').classList.add('on'); }
+function abrirModal(html) { $('modal').onclick = null; $('modal').innerHTML = html; $('modal-fondo').classList.add('on'); }
 function cerrarModal() { $('modal-fondo').classList.remove('on'); $('modal').innerHTML = ''; detenerGps(); }
 $('modal-fondo').addEventListener('click', function (ev) { if (ev.target === $('modal-fondo')) cerrarModal(); });
 function confirmar(titulo, texto, botonTxt, claseBtn) {
@@ -717,7 +799,9 @@ function pintarPersonal() {
       var lug = p.lugar_habitual_id ? lugarPorId(p.lugar_habitual_id) : null;
       var enCH = !CH.cargado || CH.workers.indexOf(p.nombre) >= 0;
       return '<tr><td class="c-pers">' + h(p.nombre) + (enCH ? '' : ' <span class="bd amar" title="Este nombre no está en la lista de trabajadores de Gestión">no está en CleanHours</span>') + '</td>' +
-        '<td style="font-family:var(--mono);color:var(--mauve)">' + h(p.usuario || '—') + (p.oficina ? ' <span class="bd gris" title="Ve el botón Inicio en la app de fichaje">oficina</span>' : '') + '</td>' +
+        '<td style="font-family:var(--mono);color:var(--mauve)">' + h(p.usuario || '—') + (p.oficina ? ' <span class="bd gris" title="Ve el botón Inicio en la app de fichaje">oficina</span>' : '') +
+        (p.indica_disponibilidad ? ' <span class="bd azul" title="Indica su disponibilidad en el móvil">disp.</span>' : '') +
+        (p.controla_horario ? ' <span class="bd naranja" title="Se compara su horario con lo fichado">control</span>' : '') + '</td>' +
         '<td>' + h(PERFILES[p.perfil] || p.perfil) + '</td><td>' + (lug ? h(lug.nombre) : '<span style="color:var(--muted)">—</span>') + '</td>' +
         '<td>' + (p.tiene_pin ? '<span class="bd verde">asignado</span>' : '<span class="bd rojo">sin PIN</span>') + '</td>' +
         '<td>' + (!p.activo ? '<span class="bd gris">desactivada</span>' : p.bloqueado ? '<span class="bd rojo" title="5 PIN incorrectos: espera 15 min o asigna un PIN nuevo">bloqueada</span>' : '<span class="bd verde">activa</span>') + '</td>' +
@@ -759,6 +843,8 @@ function abrirPersona(p) {
     '<button class="btn" id="pe-gen" type="button">Generar</button></div>' +
     (!nueva && p.bloqueado ? '<p class="nota aviso">Está bloqueada por PIN incorrectos. Asigna un PIN nuevo para desbloquearla.</p>' : '') +
     (!nueva ? '<p class="nota">Si cambias el PIN, su móvil le pedirá el nuevo.</p>' : '') +
+    '<label class="check"><input type="checkbox" id="pe-disp"' + (p && p.indica_disponibilidad ? ' checked' : '') + '> Indica disponibilidad (en el móvil rellena qué días y horas puede trabajar)</label>' +
+    '<label class="check"><input type="checkbox" id="pe-ctl"' + (p && p.controla_horario ? ' checked' : '') + '> Controlar horario (compara su horario con lo que ficha)</label>' +
     '<label class="check"><input type="checkbox" id="pe-ofi"' + (p && p.oficina ? ' checked' : '') + '> Personal de oficina (en la app de fichaje ve el botón «Inicio» para ir a Servap)</label>' +
     '<p class="nota">Déjalo sin marcar para el personal de limpieza.</p>' +
     '<label class="check"><input type="checkbox" id="pe-act"' + (!p || p.activo ? ' checked' : '') + '> Activa (puede fichar)</label>' +
@@ -795,6 +881,8 @@ function abrirPersona(p) {
       p_pin: pin || null, p_activo: $('pe-act').checked, p_usuario: usu || null, p_oficina: $('pe-ofi').checked
     }).then(function (r) {
       usuFinal = (r && r.usuario) || usu;
+      return adm('fichaje_admin_opciones_persona', { p_id: r.id, p_indica_disponibilidad: $('pe-disp').checked, p_controla_horario: $('pe-ctl').checked });
+    }).then(function () {
       return cargarEstructura();
     }).then(function () {
       pintarPersonal();
@@ -807,6 +895,298 @@ function abrirPersona(p) {
       } else { cerrarModal(); toast('Guardado'); }
     }, function (e) { toast(textoError(e), true); });
   };
+}
+
+
+/* =====================================================================
+   HORARIOS
+   ===================================================================== */
+var MARGEN_MIN = 10;   // minutos de tolerancia para «tarde» y «salida antes»
+var DSEM = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+function fMas(f, n) { var d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function lunesDe(f) { var d = new Date(f + 'T12:00:00Z'); return fMas(f, -((d.getUTCDay() + 6) % 7)); }
+function fCorta(f) { var d = new Date(f + 'T12:00:00Z'); return d.getUTCDate() + ' ' + d.toLocaleDateString('es-ES', { month: 'short', timeZone: 'UTC' }).replace('.', ''); }
+function minDe(t) { if (!t) return null; var p = t.split(':'); return +p[0] * 60 + +p[1]; }
+function hm(m) { var s = m < 0 ? '-' : ''; m = Math.abs(Math.round(m)); return s + Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function hora(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function durH(m) { var s = m < 0 ? '−' : ''; m = Math.abs(Math.round(m)); if (m && m < 60) return s + m + ' min'; return s + Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); }
+function tramosTurno(t) { if (!t || t.tipo !== 'trabajo') return []; var r = [[t.t1_ini, t.t1_fin]]; if (t.t2_ini) r.push([t.t2_ini, t.t2_fin]); return r; }
+function turnoTxt(t) { return tramosTurno(t).map(function (x) { return x[0] + '–' + x[1]; }).join(' · '); }
+function dispTxt(d) { if (!d) return 'Sin indicar'; if (d.estado === 'no') return 'No puede'; if (d.estado === 'todo') return 'Todo el día'; return d.d1_ini + '–' + d.d1_fin + (d.d2_ini ? ' · ' + d.d2_ini + '–' + d.d2_fin : ''); }
+function choca(t, d) {   // mismo criterio que la base de datos
+  if (!t || t.tipo !== 'trabajo' || !d || d.estado === 'todo') return false;
+  if (d.estado === 'no') return true;
+  var fr = [[d.d1_ini, d.d1_fin]]; if (d.d2_ini) fr.push([d.d2_ini, d.d2_fin]);
+  return !tramosTurno(t).every(function (x) { return fr.some(function (f) { return minDe(x[0]) >= minDe(f[0]) && minDe(x[1]) <= minDe(f[1]); }); });
+}
+var HS = { lunes: null, d: null };
+var NOM_TIPO = { libre: 'Libre', vacaciones: 'Vacaciones', ausencia: 'Ausencia' };
+function cargarHorarios(lunes) {
+  HS.lunes = lunes || HS.lunes || lunesDe(hoyISO(0));
+  $('h-rango').textContent = fCorta(HS.lunes) + ' – ' + fCorta(fMas(HS.lunes, 6));
+  var l = HS.lunes;
+  return adm('hor_admin_semana', { p_lunes: l }).then(function (r) { if (HS.lunes !== l) return; HS.d = r; pintarHorarios(); }, function (e) {
+    if (HS.lunes !== l) return;
+    $('h-tabla').innerHTML = '<div class="vacio">' + h(/hor_admin|function/.test(e.codigo || '') ? 'Falta ejecutar D_horario.sql en Supabase.' : textoError(e)) + '</div>';
+  });
+}
+function pintarHorarios() {
+  var d = HS.d, hoy = d.hoy;
+  var nav = $('h-avisos'); nav.textContent = d.avisos_pendientes ? '🔔 ' + d.avisos_pendientes + (d.avisos_pendientes === 1 ? ' aviso' : ' avisos') : 'Avisos';
+  nav.className = 'btn der' + (d.avisos_pendientes ? ' pri' : '');
+  var ind = d.personas.filter(function (p) { return p.indica_disponibilidad; });
+  $('h-info').innerHTML = ind.length
+    ? 'Disponibilidad de esta semana · plazo ' + h(fmtFechaHora(d.limite)) + (d.plazo_pasado ? ' (ya pasó)' : '') + ': ' +
+      ind.map(function (p) { var x = p.disp || {}; return x.completa ? '<span class="bd verde">' + h(p.nombre) + ' ✓</span>' : '<span class="bd amar" title="' + (x.dias_indicados || 0) + ' de 7 días">' + h(p.nombre) + ' · falta</span>'; }).join(' ')
+    : 'Nadie indica disponibilidad todavía. Se activa en Personal → Editar → «Indica disponibilidad».';
+  if (!d.personas.length) { $('h-tabla').innerHTML = '<div class="vacio">No hay personas activas.</div>'; return; }
+  var T = {}, D = {}, F = {};
+  d.turnos.forEach(function (t) { T[t.personal_id + t.fecha] = t; });
+  d.disponibilidad.forEach(function (x) { D[x.personal_id + x.fecha] = x; });
+  d.fichado.forEach(function (x) { F[x.personal_id + x.fecha] = x.minutos; });
+  var dias = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return fMas(d.lunes, i); });
+  var edit = puede('editar');
+  var html = '<table class="hor"><thead><tr><th>Persona</th>' + dias.map(function (f, i) {
+    return '<th class="' + (f === hoy ? 'hoy' : '') + '">' + DSEM[i] + ' ' + f.slice(8, 10) + '/' + f.slice(5, 7) + '</th>';
+  }).join('') + '<th style="text-align:right">Previsto</th></tr></thead><tbody>';
+  d.personas.forEach(function (p) {
+    var tot = 0;
+    html += '<tr><td class="nom"><b>' + h(p.nombre) + '</b>' + (p.controla_horario ? '<span class="bd azul" title="Se compara con lo fichado">control</span> ' : '') +
+      (p.indica_disponibilidad ? (p.disp && p.disp.completa ? '<span class="bd verde">disp. ✓</span>' : '<span class="bd amar">disp. falta</span>') : '') + '</td>';
+    dias.forEach(function (f) {
+      var t = T[p.id + f], x = p.indica_disponibilidad ? D[p.id + f] : null, fi = F[p.id + f];
+      if (t && t.tipo === 'trabajo') tot += t.minutos;
+      var tu = !t ? '<span class="tu vacia">' + (edit ? '+' : '—') + '</span>'
+        : t.tipo === 'trabajo' ? '<span class="tu">' + tramosTurno(t).map(function (z) { return z[0] + '–' + z[1]; }).join('<br>') + '</span>'
+        : '<span class="tu ' + ({ libre: 'libre', vacaciones: 'vac', ausencia: 'aus' }[t.tipo]) + '">' + NOM_TIPO[t.tipo] + '</span>';
+      var di = !p.indica_disponibilidad ? '' : !x ? '<span class="di falta">Sin indicar</span>'
+        : '<span class="di ' + (x.estado === 'no' ? 'no' : 'ok') + '">' + h(dispTxt(x)) + '</span>';
+      var ch = p.indica_disponibilidad && choca(t, x);
+      html += '<td><button class="celda' + (edit ? ' edit' : '') + (f === hoy ? ' hoy' : '') + (ch ? ' choca' : '') + '" data-p="' + h(p.id) + '" data-f="' + f + '"' +
+        (ch ? ' title="El turno no encaja con su disponibilidad"' : '') + (edit ? '' : ' tabindex="-1" style="cursor:default"') + '>' + tu + di +
+        (fi != null && f <= hoy ? '<span class="fi" title="Horas fichadas">fichado ' + hm(fi) + '</span>' : '') +
+        (t && t.nota ? '<span class="fi" style="font-family:var(--sans)">📝 ' + h(t.nota) + '</span>' : '') + '</button></td>';
+    });
+    html += '<td class="tot">' + (tot ? durH(tot) : '') + '</td></tr>';
+  });
+  $('h-tabla').innerHTML = html + '</tbody></table>';
+}
+$('h-ant').onclick = function () { cargarHorarios(fMas(HS.lunes, -7)); };
+$('h-sig').onclick = function () { cargarHorarios(fMas(HS.lunes, 7)); };
+$('h-hoy').onclick = function () { cargarHorarios(lunesDe(hoyISO(0))); };
+$('h-tabla').addEventListener('click', function (ev) {
+  var c = ev.target.closest('.celda'); if (!c || !puede('editar') || !HS.d) return;
+  abrirTurno(c.getAttribute('data-p'), c.getAttribute('data-f'));
+});
+function abrirTurno(pid, fecha) {
+  var d = HS.d, p = d.personas.filter(function (x) { return x.id === pid; })[0];
+  var t = d.turnos.filter(function (x) { return x.personal_id === pid && x.fecha === fecha; })[0];
+  var disp = d.disponibilidad.filter(function (x) { return x.personal_id === pid && x.fecha === fecha; })[0];
+  var tipo = t ? t.tipo : 'trabajo';
+  var i = (new Date(fecha + 'T12:00:00Z').getUTCDay() + 6) % 7;
+  abrirModal('<h2>' + h(p.nombre) + ' · ' + DSEM[i] + ' ' + h(fCorta(fecha)) + '</h2>' +
+    (p.indica_disponibilidad ? '<p class="sub">Disponibilidad: <b>' + h(dispTxt(disp)) + '</b></p>' : '<p class="sub">No indica disponibilidad.</p>') +
+    '<div class="seg" id="tu-tipo">' + ['trabajo', 'libre', 'vacaciones', 'ausencia'].map(function (k) {
+      return '<button data-t="' + k + '"' + (k === tipo ? ' class="on"' : '') + '>' + (k === 'trabajo' ? 'Trabajo' : NOM_TIPO[k]) + '</button>'; }).join('') + '</div>' +
+    '<div id="tu-horas"><div class="chips-pl">' + d.plantillas.map(function (pl) {
+      return '<button data-pl="' + h(pl.id) + '" title="' + h(turnoTxt(Object.assign({ tipo: 'trabajo' }, pl))) + '">' + h(pl.nombre) + '</button>'; }).join('') + '</div>' +
+    '<div class="horas2"><span>Tramo 1</span><input class="inp" type="time" id="tu-1i" value="' + (t && t.t1_ini || '') + '"><span>a</span><input class="inp" type="time" id="tu-1f" value="' + (t && t.t1_fin || '') + '">' +
+    '<span>Tramo 2</span><input class="inp" type="time" id="tu-2i" value="' + (t && t.t2_ini || '') + '"><span>a</span><input class="inp" type="time" id="tu-2f" value="' + (t && t.t2_fin || '') + '"></div>' +
+    '<p class="nota">El tramo 2 es opcional (horario partido). Déjalo vacío para jornada corrida.</p></div>' +
+    '<label class="campo" for="tu-nota">Nota (la ve la persona)</label><input class="inp" id="tu-nota" maxlength="300" value="' + h(t && t.nota || '') + '">' +
+    '<p class="nota aviso" id="tu-aviso"></p>' +
+    '<div class="pie">' + (t ? '<button class="btn rojo" id="tu-quitar" style="margin-right:auto">Quitar turno</button>' : '') +
+    '<button class="btn" id="tu-can">Cancelar</button><button class="btn pri" id="tu-ok">Guardar</button></div>');
+  var tipoAct = tipo;
+  function revisar() {
+    $('tu-horas').style.display = tipoAct === 'trabajo' ? '' : 'none';
+    var tt = { tipo: tipoAct, t1_ini: $('tu-1i').value, t1_fin: $('tu-1f').value, t2_ini: $('tu-2i').value || null, t2_fin: $('tu-2f').value || null };
+    $('tu-aviso').textContent = p.indica_disponibilidad && tt.t1_ini && tt.t1_fin && choca(tt, disp) ? 'Ojo: este turno no encaja con su disponibilidad (' + dispTxt(disp) + ').' : '';
+  }
+  $('tu-tipo').onclick = function (ev) { var b = ev.target.closest('[data-t]'); if (!b) return; tipoAct = b.getAttribute('data-t');
+    $('tu-tipo').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); revisar(); };
+  $('modal').querySelector('.chips-pl').onclick = function (ev) {
+    var b = ev.target.closest('[data-pl]'); if (!b) return;
+    var pl = d.plantillas.filter(function (x) { return x.id === b.getAttribute('data-pl'); })[0];
+    $('tu-1i').value = pl.t1_ini; $('tu-1f').value = pl.t1_fin; $('tu-2i').value = pl.t2_ini || ''; $('tu-2f').value = pl.t2_fin || ''; revisar();
+  };
+  ['tu-1i', 'tu-1f', 'tu-2i', 'tu-2f'].forEach(function (k) { $(k).addEventListener('input', revisar); });
+  revisar();
+  $('tu-can').onclick = cerrarModal;
+  var guardarT = function (datos) {
+    return adm('hor_admin_guardar_turno', Object.assign({ p_personal_id: pid, p_fecha: fecha }, datos)).then(function () {
+      cerrarModal(); toast('Turno guardado'); cargarHorarios();
+    }, function (e) { toast(e.codigo === 'horas_invalidas' ? 'Revisa las horas: cada tramo debe terminar después de empezar y el 2.º ir después del 1.º.' : textoError(e), true); });
+  };
+  if ($('tu-quitar')) $('tu-quitar').onclick = function () { guardarT({ p_tipo: null }); };
+  $('tu-ok').onclick = function () {
+    var datos = { p_tipo: tipoAct, p_nota: $('tu-nota').value.trim() || null, p_t1i: null, p_t1f: null, p_t2i: null, p_t2f: null };
+    if (tipoAct === 'trabajo') {
+      datos.p_t1i = $('tu-1i').value || null; datos.p_t1f = $('tu-1f').value || null;
+      datos.p_t2i = $('tu-2i').value || null; datos.p_t2f = $('tu-2f').value || null;
+      if (!datos.p_t1i || !datos.p_t1f) return toast('Pon las horas del tramo 1 o elige una plantilla.', true);
+      if (!datos.p_t2i !== !datos.p_t2f) return toast('Completa el tramo 2 o déjalo vacío.', true);
+    }
+    guardarT(datos);
+  };
+}
+$('h-copiar').onclick = function () {
+  var o = fMas(HS.lunes, -7);
+  abrirModal('<h2>Copiar semana anterior</h2><p class="sub">Copia los turnos de la semana del <b>' + h(fCorta(o)) + '</b> a esta semana (' + h(fCorta(HS.lunes)) + ' – ' + h(fCorta(fMas(HS.lunes, 6))) + ').</p>' +
+    '<label class="check"><input type="checkbox" id="cp-sob"> Sustituir también los días que ya tienen turno</label>' +
+    '<p class="nota">Sin marcar, los días que ya tienen turno esta semana se respetan.</p>' +
+    '<div class="pie"><button class="btn" id="cp-no">Cancelar</button><button class="btn pri" id="cp-si">Copiar</button></div>');
+  $('cp-no').onclick = cerrarModal;
+  $('cp-si').onclick = function () {
+    adm('hor_admin_copiar_semana', { p_origen: o, p_destino: HS.lunes, p_sobrescribir: $('cp-sob').checked }).then(function (r) {
+      cerrarModal(); toast(r.copiados + ' turnos copiados' + (r.omitidos ? ' · ' + r.omitidos + ' días ya tenían turno' : '')); cargarHorarios();
+    }, function (e) { toast(textoError(e), true); });
+  };
+};
+$('h-plant').onclick = abrirPlantillas;
+function abrirPlantillas() {
+  var pl = (HS.d && HS.d.plantillas) || [];
+  abrirModal('<h2>Plantillas de turno</h2><p class="sub">Horarios habituales para rellenar la planilla con un clic.</p>' +
+    (pl.length ? pl.map(function (x) { return '<div class="reparto-fila"><span class="n">' + h(x.nombre) + ' <span style="font-family:var(--mono);color:var(--sub);font-weight:400">' + h(turnoTxt(Object.assign({ tipo: 'trabajo' }, x))) + '</span></span>' +
+      '<button class="btn peq" data-ed="' + h(x.id) + '">Editar</button><button class="btn peq rojo" data-bo="' + h(x.id) + '">Borrar</button></div>'; }).join('') : '<p class="sub">No hay plantillas.</p>') +
+    '<h2 style="margin-top:16px;font-size:16px" id="pl-tit">Nueva plantilla</h2>' +
+    '<label class="campo" for="pl-nom">Nombre</label><input class="inp" id="pl-nom" maxlength="40" placeholder="Mañana">' +
+    '<div class="horas2"><span>Tramo 1</span><input class="inp" type="time" id="pl-1i"><span>a</span><input class="inp" type="time" id="pl-1f">' +
+    '<span>Tramo 2</span><input class="inp" type="time" id="pl-2i"><span>a</span><input class="inp" type="time" id="pl-2f"></div>' +
+    '<div class="pie"><button class="btn" id="pl-cerrar">Cerrar</button><button class="btn pri" id="pl-ok">Guardar plantilla</button></div>');
+  var editId = null;
+  $('pl-cerrar').onclick = cerrarModal;
+  $('modal').onclick = function (ev) {
+    var e = ev.target.closest('[data-ed]'), b = ev.target.closest('[data-bo]');
+    if (e) { var x = pl.filter(function (z) { return z.id === e.getAttribute('data-ed'); })[0]; editId = x.id; $('pl-tit').textContent = 'Editar «' + x.nombre + '»';
+      $('pl-nom').value = x.nombre; $('pl-1i').value = x.t1_ini; $('pl-1f').value = x.t1_fin; $('pl-2i').value = x.t2_ini || ''; $('pl-2f').value = x.t2_fin || ''; }
+    if (b) adm('hor_admin_borrar_plantilla', { p_id: b.getAttribute('data-bo') }).then(function () { return cargarHorarios(); }).then(abrirPlantillas, function (er) { toast(textoError(er), true); });
+  };
+  $('pl-ok').onclick = function () {
+    var a = { p_id: editId, p_nombre: $('pl-nom').value.trim(), p_t1i: $('pl-1i').value || null, p_t1f: $('pl-1f').value || null, p_t2i: $('pl-2i').value || null, p_t2f: $('pl-2f').value || null };
+    if (!a.p_nombre || !a.p_t1i || !a.p_t1f) return toast('Pon nombre y horas del tramo 1.', true);
+    adm('hor_admin_guardar_plantilla', a).then(function () { return cargarHorarios(); }).then(function () { abrirPlantillas(); toast('Plantilla guardada'); },
+      function (e) { toast(e.codigo === 'horas_invalidas' ? 'Revisa las horas de la plantilla.' : textoError(e), true); });
+  };
+}
+var AV = { todos: false };
+$('h-avisos').onclick = function () { AV.todos = false; abrirAvisos(); };
+function abrirAvisos() {
+  adm('hor_admin_avisos', { p_todos: AV.todos }).then(function (l) {
+    var etq = function (a) {
+      return (a.choca_turno ? '<span class="bd rojo">choca con su turno' + (a.turno ? ' ' + h(turnoTxt(a.turno)) : '') + '</span> ' : '') +
+        (a.cercano ? '<span class="bd naranja">a menos de 48 h</span> ' : '') + (a.fuera_plazo ? '<span class="bd amar">fuera de plazo</span>' : '');
+    };
+    abrirModal('<h2>Avisos de disponibilidad</h2><p class="sub">Cambios hechos después del plazo, a menos de 48 horas del día o que chocan con un turno ya puesto.</p>' +
+      (l.length ? l.map(function (a) {
+        var i = (new Date(a.fecha + 'T12:00:00Z').getUTCDay() + 6) % 7;
+        return '<div class="aviso-fila' + (a.visto_en ? ' visto' : '') + '"><div class="tx"><b>' + h(a.persona) + '</b> · ' + DSEM[i] + ' ' + h(fCorta(a.fecha)) + '<br>' +
+          (a.antes ? h(dispTxt(a.antes)) + ' → ' : '') + '<b>' + h(dispTxt(a.despues)) + '</b><br>' + etq(a) +
+          '<div class="nota">' + h(fmtFechaHora(a.creado_en)) + (a.visto_en ? ' · visto por ' + h(a.visto_por || '') : '') + '</div></div>' +
+          (a.visto_en ? '' : '<button class="btn peq" data-visto="' + a.id + '">Visto</button>') + '</div>';
+      }).join('') : '<p class="vacio">No hay avisos pendientes.</p>') +
+      '<div class="pie"><label class="check" style="margin:0 auto 0 0"><input type="checkbox" id="av-todos"' + (AV.todos ? ' checked' : '') + '> Ver también los ya vistos (30 días)</label>' +
+      (l.some(function (a) { return !a.visto_en; }) ? '<button class="btn" id="av-todo-visto">Marcar todos como vistos</button>' : '') +
+      '<button class="btn pri" id="av-cerrar">Cerrar</button></div>');
+    $('av-cerrar').onclick = function () { cerrarModal(); cargarHorarios(); };
+    $('av-todos').onchange = function () { AV.todos = this.checked; abrirAvisos(); };
+    if ($('av-todo-visto')) $('av-todo-visto').onclick = function () { adm('hor_admin_aviso_visto', { p_id: null }).then(abrirAvisos, function (e) { toast(textoError(e), true); }); };
+    $('modal').onclick = function (ev) {
+      var b = ev.target.closest('[data-visto]'); if (!b) return;
+      adm('hor_admin_aviso_visto', { p_id: +b.getAttribute('data-visto') }).then(abrirAvisos, function (e) { toast(textoError(e), true); });
+    };
+  }, function (e) { toast(textoError(e), true); });
+}
+
+/* =====================================================================
+   CONTROL HORARIO (previsto vs fichado)
+   ===================================================================== */
+function minLocal(fecha, txt) {   // 'YYYY-MM-DDTHH:MM' → minutos desde las 00:00 de «fecha»
+  if (!txt) return null;
+  var dd = Math.round((Date.parse(txt.slice(0, 10) + 'T00:00:00Z') - Date.parse(fecha + 'T00:00:00Z')) / 86400000);
+  return dd * 1440 + minDe(txt.slice(11, 16));
+}
+function compararDia(fecha, turno, fichs, hoy, ahoraMin) {
+  // ahoraMin: minutos de «ahora» desde las 00:00 de «fecha» (Infinity si es un día pasado)
+  var P = tramosTurno(turno).map(function (x) { return { a: minDe(x[0]), b: minDe(x[1]) }; });
+  var Fm = fichs.map(function (f) { return { e: minLocal(fecha, f.entrada), s: minLocal(fecha, f.salida), usado: false }; });
+  var inc = [], prev = 0, fich = 0;
+  P.forEach(function (p) { if (p.b <= ahoraMin) prev += p.b - p.a; else if (p.a < ahoraMin) prev += ahoraMin - p.a; });
+  Fm.forEach(function (f) { var s = f.s != null ? f.s : (fecha === hoy ? Math.min(ahoraMin, 2880) : null); if (s != null) fich += Math.max(0, s - f.e); });
+  P.forEach(function (p) {
+    var mejor = null, solape = 0;
+    Fm.forEach(function (f) {
+      var s = f.s != null ? f.s : (fecha === hoy ? ahoraMin : f.e + 1);
+      var o = Math.min(p.b, s) - Math.max(p.a, f.e);
+      if (o > solape || (!mejor && o >= 0 && Math.abs(f.e - p.a) <= 120)) { solape = Math.max(o, 0); mejor = f; }
+    });
+    if (!mejor) {
+      if (p.a + MARGEN_MIN <= ahoraMin) inc.push({ t: Fm.length ? 'falta_tramo' : 'falta', txt: (Fm.length ? 'Tramo sin fichar ' : 'No fichó ') + hora(p.a) + '–' + hora(p.b) });
+      return;
+    }
+    mejor.usado = true;
+    if (mejor.e > p.a + MARGEN_MIN) inc.push({ t: 'tarde', txt: 'Llegó ' + (mejor.e - p.a) + ' min tarde (' + hora(mejor.e) + ' en vez de ' + hora(p.a) + ')' });
+    if (mejor.s != null && mejor.s < p.b - MARGEN_MIN) inc.push({ t: 'antes', txt: 'Salió ' + (p.b - mejor.s) + ' min antes (' + hora(mejor.s) + ' en vez de ' + hora(p.b) + ')' });
+    if (mejor.s == null && fecha < hoy) inc.push({ t: 'sin_salida', txt: 'Sin fichar la salida' });
+  });
+  Fm.forEach(function (f) {
+    if (f.usado) return;
+    inc.push({ t: 'fuera', txt: (P.length ? 'Fichó fuera de horario ' : 'Fichó sin turno ') + hora(f.e) + '–' + (f.s != null ? hora(f.s) : '…') });
+  });
+  return { prev: prev, fich: fich, inc: inc };
+}
+function rangoRapido(k) {
+  var hoy = hoyISO(0), l = lunesDe(hoy);
+  if (k === 'sem') return [l, hoy];
+  if (k === 'sem-1') return [fMas(l, -7), fMas(l, -1)];
+  var m1 = hoy.slice(0, 8) + '01';
+  if (k === 'mes') return [m1, hoy];
+  var prevUlt = fMas(m1, -1); return [prevUlt.slice(0, 8) + '01', prevUlt];
+}
+$('c-rapido').onclick = function (ev) {
+  var b = ev.target.closest('[data-r]'); if (!b) return;
+  var r = rangoRapido(b.getAttribute('data-r')); $('c-desde').value = r[0]; $('c-hasta').value = r[1];
+  $('c-rapido').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  cargarControl();
+};
+$('c-act').onclick = cargarControl;
+function cargarControl() {
+  if (!$('c-desde').value) { var r = rangoRapido('sem'); $('c-desde').value = r[0]; $('c-hasta').value = r[1]; $('c-rapido').querySelector('[data-r="sem"]').classList.add('on'); }
+  $('c-cuerpo').innerHTML = '<div class="vacio">Cargando…</div>';
+  return adm('hor_admin_control', { p_desde: $('c-desde').value, p_hasta: $('c-hasta').value }).then(pintarControl, function (e) {
+    $('c-cuerpo').innerHTML = '<div class="vacio">' + h(e.codigo === 'rango_invalido' ? 'Elige un periodo de como máximo 2 meses, con «Hasta» después de «Desde».'
+      : /hor_admin_control|function/.test(e.codigo || '') ? 'Falta ejecutar D_horario.sql en Supabase.' : textoError(e)) + '</div>';
+  });
+}
+function pintarControl(r) {
+  if (!r.personas.length) { $('c-cuerpo').innerHTML = '<div class="vacio">Nadie tiene marcado «Controlar horario». Márcalo en Personal → Editar.</div>'; return; }
+  var hoy = r.hoy, ahoraMinHoy = minDe(r.ahora.slice(11, 16));
+  var hasta = $('c-hasta').value < hoy ? $('c-hasta').value : hoy;
+  var fechas = []; for (var f = $('c-desde').value; f <= hasta; f = fMas(f, 1)) fechas.push(f);
+  $('c-cuerpo').innerHTML = r.personas.map(function (p) {
+    var k = { prev: 0, fich: 0, tarde: 0, antes: 0, falta: 0, fuera: 0 }, filas = '';
+    fechas.forEach(function (f) {
+      var t = r.turnos.filter(function (x) { return x.personal_id === p.id && x.fecha === f; })[0];
+      var fs = r.fichajes.filter(function (x) { return x.personal_id === p.id && x.fecha === f; });
+      if (!tramosTurno(t).length && !fs.length) return;
+      var c = compararDia(f, t, fs, hoy, f < hoy ? Infinity : ahoraMinHoy);
+      k.prev += c.prev; k.fich += c.fich;
+      c.inc.forEach(function (i) { if (i.t === 'tarde') k.tarde++; else if (i.t === 'antes') k.antes++; else if (i.t === 'falta' || i.t === 'falta_tramo') k.falta++; else if (i.t === 'fuera') k.fuera++; });
+      var dif = c.fich - c.prev, i0 = (new Date(f + 'T12:00:00Z').getUTCDay() + 6) % 7;
+      filas += '<tr><td class="m">' + DSEM[i0] + ' ' + f.slice(8, 10) + '/' + f.slice(5, 7) + '</td><td class="m">' + (turnoTxt(t) || (t ? NOM_TIPO[t.tipo] : '—')) + '</td>' +
+        '<td class="m">' + (fs.map(function (x) { return x.entrada.slice(11) + '–' + (x.salida ? x.salida.slice(11) : '…'); }).join(' · ') || '—') + '</td>' +
+        '<td class="m" style="color:' + (Math.abs(dif) <= MARGEN_MIN ? 'var(--sub)' : dif < 0 ? 'var(--red)' : 'var(--green)') + '">' + (dif > 0 ? '+' : '') + durH(dif) + '</td>' +
+        '<td>' + (c.inc.length ? c.inc.map(function (i) { return '<span class="bd ' + ({ tarde: 'amar', antes: 'naranja', falta: 'rojo', falta_tramo: 'rojo', fuera: 'azul', sin_salida: 'rojo' }[i.t]) + '">' + h(i.txt) + '</span>'; }).join(' ') : '<span class="bd verde">Correcto</span>') + '</td></tr>';
+    });
+    var dif = k.fich - k.prev;
+    return '<div class="ctl"><div class="ctl-cab"><span class="nom">' + h(p.nombre) + '</span><div class="ctl-k">' +
+      '<div><b>' + durH(k.prev) + '</b><span>Previstas</span></div><div><b>' + durH(k.fich) + '</b><span>Fichadas</span></div>' +
+      '<div class="' + (dif < -MARGEN_MIN ? 'rojo' : dif > MARGEN_MIN ? 'verde' : '') + '"><b>' + (dif > 0 ? '+' : '') + durH(dif) + '</b><span>Diferencia</span></div>' +
+      '<div class="' + (k.tarde ? 'amar' : '') + '"><b>' + k.tarde + '</b><span>Tarde</span></div><div class="' + (k.antes ? 'amar' : '') + '"><b>' + k.antes + '</b><span>Salidas antes</span></div>' +
+      '<div class="' + (k.falta ? 'rojo' : '') + '"><b>' + k.falta + '</b><span>Faltas</span></div><div><b>' + k.fuera + '</b><span>Fuera de horario</span></div></div></div>' +
+      (filas ? '<div style="overflow-x:auto"><table class="ctl-t"><thead><tr><th>Día</th><th>Previsto</th><th>Fichado</th><th>Diferencia</th><th>Incidencias</th></tr></thead><tbody>' + filas + '</tbody></table></div>'
+        : '<div class="vacio">Sin turnos ni fichajes en este periodo.</div>') + '</div>';
+  }).join('');
 }
 
 /* =====================================================================

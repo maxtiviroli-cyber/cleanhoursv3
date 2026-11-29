@@ -178,6 +178,86 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 .bd.gris{color:var(--muted);border-color:var(--s1)}
 .bd.nar{color:var(--peach);border-color:rgba(250,179,135,.5)}
 .horas-pie{position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom) + 4px);background:var(--base)}
+
+/* Accesos de la pantalla de inicio */
+.accesos{display:flex;gap:10px;margin-top:10px}
+.accesos .btn{min-height:62px;font-size:17px;border-radius:14px;padding:6px 8px;flex-direction:column;gap:2px;line-height:1.15}
+.accesos .btn i{font-style:normal;font-size:22px}
+.aviso-disp{background:rgba(249,226,175,.10);border:2px solid var(--yellow);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:17px;display:flex;align-items:center;gap:12px;width:100%;text-align:left;line-height:1.35}
+.aviso-disp b{color:var(--yellow)}
+/* Mi horario: los 7 días siempre caben en la pantalla */
+#scr-horario,#scr-disp{height:100dvh;min-height:0;overflow:hidden;gap:8px}
+.vh-cab{display:flex;align-items:center;gap:10px}
+.vh-cab h1{font-size:24px;flex:1}
+.vh-cab .btn{width:auto;min-height:48px;font-size:17px;padding:0 16px;border-radius:12px}
+.semana{display:flex;align-items:center;gap:8px;background:var(--mantle);border:2px solid var(--s1);border-radius:14px;padding:4px}
+.semana .btn{width:52px;min-height:46px;padding:0;font-size:26px;border-radius:10px;flex-shrink:0}
+.semana .t{flex:1;text-align:center;line-height:1.2}
+.semana .t b{font-size:17px;display:block}.semana .t span{font-size:14px;color:var(--sub)}
+.resumen{display:flex;gap:14px;font-size:15px;color:var(--sub);align-items:center;flex-wrap:wrap}
+.resumen b{color:var(--text)}
+.dias7{flex:1;min-height:0;display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:clamp(3px,.8dvh,7px)}
+.d7{display:flex;align-items:center;gap:10px;min-height:0;padding:2px 12px 2px 6px;border-radius:12px;background:var(--mantle);border:1px solid var(--s0);overflow:hidden;width:100%;text-align:left}
+.d7.libre{background:transparent;border:1px dashed var(--s1)}
+.d7.hoy{border:2px solid var(--green)}
+.d7 .num{width:44px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;border-radius:9px;padding:2px 0}
+.d7.hoy .num{background:var(--green);color:var(--crust)}
+.d7 .num small{font-size:clamp(11px,1.6dvh,13px);font-weight:700;text-transform:uppercase;color:var(--sub)}
+.d7.hoy .num small{color:var(--crust)}
+.d7 .num b{font-family:var(--mono);font-size:clamp(17px,2.8dvh,22px);font-weight:500}
+.d7 .mig{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(3px,.7dvh,6px)}
+.d7 .hrs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;font-family:var(--mono);font-size:min(3.8vw,2.3dvh,18px);letter-spacing:-.3px;white-space:nowrap}
+.d7.libre .hrs{font-family:var(--sans);color:var(--sub);font-size:clamp(14px,2.2dvh,17px);display:block}
+.d7 .tot{font-family:var(--mono);font-size:clamp(13px,2dvh,16px);color:var(--sub);flex:0 0 44px;text-align:right;white-space:nowrap}
+.bh{position:relative;height:clamp(5px,.9dvh,8px);border-radius:4px;background:var(--s0)}
+.bh span{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--green)}
+.d7 .nt{font-size:13px;color:var(--peach);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh-pie{display:flex;gap:10px}
+.vh-pie .btn{min-height:56px;font-size:19px}
+/* Disponibilidad */
+.pest{display:flex;background:var(--mantle);border:2px solid var(--s1);border-radius:14px;padding:4px;gap:4px}
+.pest button{flex:1;min-height:46px;border-radius:10px;font-size:17px;font-weight:700;color:var(--sub)}
+.pest button.on{background:var(--s0);color:var(--text)}
+.plazo{font-size:15px;color:var(--sub);text-align:center;line-height:1.35}
+.plazo b.ok{color:var(--green)}.plazo b.no{color:var(--yellow)}.plazo b.ven{color:var(--peach)}
+.dd{display:flex;align-items:center;gap:10px;min-height:0;padding:2px 12px 2px 6px;border-radius:12px;background:var(--mantle);border:2px solid var(--s0);width:100%;text-align:left;overflow:hidden}
+.dd.falta{border-color:rgba(249,226,175,.55);border-style:dashed}
+.dd.pasado{opacity:.45}
+.dd .num{width:44px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.dd .num small{font-size:clamp(11px,1.6dvh,13px);font-weight:700;text-transform:uppercase;color:var(--sub)}
+.dd .num b{font-family:var(--mono);font-size:clamp(17px,2.8dvh,22px);font-weight:500}
+.dd .val{flex:1;min-width:0;font-size:clamp(15px,2.4dvh,19px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd .val.mono{font-family:var(--mono);font-weight:500}
+.dd .val.dos{white-space:normal;line-height:1.2;font-size:clamp(14px,2.1dvh,17px)}
+.dd .val.no{color:var(--red)}.dd .val.todo{color:var(--green)}.dd .val.falta{color:var(--yellow);font-weight:500}
+.dd .ir{font-size:22px;color:var(--sub)}
+/* Editor de un día con teclado grande */
+#scr-dia{height:100dvh;min-height:0;overflow:hidden;gap:clamp(6px,1.1dvh,12px)}
+#scr-dia h1{font-size:clamp(20px,3dvh,25px);text-align:center}
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.modos button{min-height:clamp(46px,7dvh,58px);border-radius:14px;background:var(--s0);border:2px solid var(--s1);font-size:17px;font-weight:700}
+.modos button.on[data-m="franjas"]{background:rgba(203,166,247,.18);border-color:var(--mauve);color:var(--mauve)}
+.modos button.on[data-m="todo"]{background:rgba(166,227,161,.18);border-color:var(--green);color:var(--green)}
+.modos button.on[data-m="no"]{background:rgba(243,139,168,.18);border-color:var(--red);color:var(--red)}
+.franja{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--sub)}
+.franja .lbl{width:58px;flex-shrink:0}
+.campo-h{flex:1;min-height:clamp(48px,7.5dvh,62px);border-radius:12px;border:2px solid var(--s1);background:var(--mantle);font-family:var(--mono);font-size:clamp(24px,4dvh,32px);color:var(--text)}
+.campo-h.act{border-color:var(--mauve);box-shadow:0 0 0 3px rgba(203,166,247,.25)}
+.campo-h .ph{color:var(--s2)}
+.quitar{width:44px;min-height:44px;border-radius:12px;background:var(--s0);font-size:22px;color:var(--sub);flex-shrink:0}
+.mas-franja{min-height:46px;border-radius:12px;border:2px dashed var(--s1);color:var(--mauve);font-size:17px;font-weight:600;width:100%}
+.msg-dia{min-height:22px;text-align:center;font-size:16px;color:var(--red)}
+.tec-h{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1dvh,10px);width:100%;max-width:440px;margin:0 auto}
+.tec-h button{height:clamp(50px,7.6dvh,68px);border-radius:16px;background:var(--s0);font-family:var(--mono);font-size:clamp(26px,4.2dvh,34px);font-weight:500}
+.tec-h button:active{background:var(--s1)}
+.tec-h .tk-bor,.tec-h .tk-sig{font-family:var(--sans);font-size:18px;font-weight:700}
+.tec-h .tk-sig{background:var(--s1)}
+.atajos{display:flex;gap:8px}
+.atajos button{flex:1;min-height:46px;border-radius:12px;background:transparent;border:2px solid var(--s1);font-size:16px;font-weight:600;color:var(--sub)}
+.dia-pie{display:flex;gap:10px;margin-top:auto}
+.dia-pie .btn{min-height:58px;font-size:19px}
+.dia-pie .btn.pri{flex:2}
+.vacio-zona{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;color:var(--sub);line-height:1.5;padding:10px}
 </style>
 </head>
 <body>
@@ -224,6 +304,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
   <div class="reloj" id="ini-reloj">--:--</div>
   <div class="fecha" id="ini-fecha"></div>
   <div class="centro" id="ini-centro"></div>
+  <div id="ini-horario"></div>
   <div id="ini-instalar"></div>
 </section>
 
@@ -247,6 +328,34 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
   </div>
   <div id="hor-cuerpo"></div>
   <div class="horas-pie"><button class="btn pri" id="hor-volver">Volver</button></div>
+</section>
+
+
+<!-- 6 · Mi horario -->
+<section class="scr" id="scr-horario">
+  <div class="vh-cab"><h1>Mi horario</h1><button class="btn" id="vh-volver">Volver</button></div>
+  <div class="semana"><button class="btn" id="vh-ant" aria-label="Semana anterior">‹</button>
+    <div class="t"><b id="vh-rango"></b><span id="vh-cual"></span></div>
+    <button class="btn" id="vh-sig" aria-label="Semana siguiente">›</button></div>
+  <div class="resumen" id="vh-resumen"></div>
+  <div class="dias7" id="vh-dias"></div>
+</section>
+
+<!-- 7 · Mi disponibilidad -->
+<section class="scr" id="scr-disp">
+  <div class="vh-cab"><h1>Mi disponibilidad</h1><button class="btn" id="di-volver">Volver</button></div>
+  <div class="pest"><button id="di-p0">Esta semana</button><button id="di-p1">Semana siguiente</button></div>
+  <div class="plazo" id="di-plazo"></div>
+  <div class="dias7" id="di-dias"></div>
+  <div class="vh-pie"><button class="btn" id="di-copiar">Igual que la semana pasada</button></div>
+</section>
+
+<!-- 8 · Disponibilidad de un día (teclado grande) -->
+<section class="scr" id="scr-dia">
+  <h1 id="dd-titulo"></h1>
+  <div class="modos"><button data-m="franjas">Por horas</button><button data-m="todo">Todo el día</button><button data-m="no">No puedo</button></div>
+  <div id="dd-cuerpo" style="display:flex;flex-direction:column;gap:clamp(6px,1.1dvh,12px);flex:1;min-height:0"></div>
+  <div class="dia-pie"><button class="btn lin" id="dd-cancelar">Cancelar</button><button class="btn pri" id="dd-guardar">Guardar</button></div>
 </section>
 
 <div class="capa" id="capa"><div class="caja" id="capa-caja"></div></div>
@@ -351,7 +460,7 @@ function textoError(e) { return (e && MENSAJES[e.codigo]) || 'Error: ' + ((e && 
 
 /* ================= Pantallas ================= */
 function mostrar(id) {
-  ['scr-usuario', 'scr-pin', 'scr-inicio', 'scr-lugares', 'scr-horas'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+  ['scr-usuario', 'scr-pin', 'scr-inicio', 'scr-lugares', 'scr-horas', 'scr-horario', 'scr-disp', 'scr-dia'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
   window.scrollTo(0, 0);
 }
 function capa(html) { $('capa-caja').innerHTML = html; $('capa').classList.add('on'); }
@@ -451,6 +560,7 @@ function pintarInicio() {
     $('btn-anadir').onclick = function () { abrirLugares('agregar'); };
     $('btn-salida').onclick = confirmarSalida;
   }
+  pintarAccesosHorario();
   pintarInstalar();
   tic();
 }
@@ -500,7 +610,7 @@ function pedirDeNuevo() {   // la sesión caducó (PIN cambiado, persona desacti
 function salirSesion() {
   cerrarCapa();
   S.token = null; S.nombre = null; S.usuario = null; S.abierto = null; S.info = null; S.avisos = []; S.notas = 0;
-  LS.del('fich_horas');
+  LS.del('fich_horas'); LS.del('fich_semanas'); HORP = null; LS.del('fich_hor');
   guardar(); pantallaUsuario();
 }
 
@@ -853,7 +963,7 @@ function cargarEstado() {
     guardar();
     // ¿Es personal de oficina? (si la base aún no lo tiene, simplemente no se muestra)
     return rpc('fichaje_mi_perfil', { p_token: S.token }).then(function (p) {
-      S.oficina = !!(p && p.oficina); guardar();
+      aplicarPerfil(p);
     }, function (e) { if (e && e.codigo === 'sesion_invalida') throw e; });
   });
 }
@@ -887,6 +997,299 @@ window.addEventListener('online', function () { S.online = true; sincronizar(); 
 window.addEventListener('offline', function () { S.online = false; if ($('scr-inicio').classList.contains('on')) pintarCabecera(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
 setInterval(function () { if (S.cola.length) sincronizar(); }, 20000);
+
+
+/* ================= Horario y disponibilidad ================= */
+var DIAS_C = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+function hoyLocal() { return new Date(ahora()).toLocaleDateString('en-CA', { timeZone: TZ }); }
+function fMas(f, n) { var d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function lunesDe(f) { var d = new Date(f + 'T12:00:00Z'); return fMas(f, -((d.getUTCDay() + 6) % 7)); }
+function fCorta(f) { var d = new Date(f + 'T12:00:00Z'); return d.getUTCDate() + ' ' + d.toLocaleDateString('es-ES', { month: 'short', timeZone: 'UTC' }).replace('.', ''); }
+function fLarga(f) { var t = new Date(f + 'T12:00:00Z').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+function rangoSem(l) { return fCorta(l) + ' – ' + fCorta(fMas(l, 6)); }
+function minDe(t) { if (!t) return null; var p = t.split(':'); return +p[0] * 60 + +p[1]; }
+function hhmm(t) { return t ? t.slice(0, 5) : ''; }
+function durTxt(m) { if (!m) return ''; return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); }
+function plazoTxt(iso) {
+  var t = new Date(iso).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ });
+  return t.replace('.', '');
+}
+var HORP = LS.get('fich_hor', null);   // { tiene_horario, indica_disponibilidad, disp_siguiente }
+function guardarHorP() { LS.set('fich_hor', HORP); }
+
+/* ---- Accesos y aviso en la pantalla de inicio ---- */
+function pintarAccesosHorario() {
+  var hp = S.token && HORP ? HORP : null, html = '';
+  var conHor = hp && hp.tiene_horario, conDisp = hp && hp.indica_disponibilidad;
+  if (conDisp && hp.disp_siguiente && !hp.disp_siguiente.completa) {
+    var ds = hp.disp_siguiente;
+    html += '<button class="aviso-disp" id="ini-aviso-disp"><span style="font-size:26px">🗓️</span><span><b>Falta tu disponibilidad</b> de la semana del ' + h(rangoSem(ds.lunes)) + '<br>' +
+      (ds.plazo_pasado ? 'El plazo ya pasó: envíala cuanto antes.' : 'Plazo: ' + h(plazoTxt(ds.limite))) + '</span></button>';
+  }
+  if (conHor || conDisp) {
+    html += '<div class="accesos">' + (conHor ? '<button class="btn" id="btn-mi-horario"><i>📅</i>Mi horario</button>' : '') +
+      (conDisp ? '<button class="btn" id="btn-mi-disp"><i>🕒</i>Disponibilidad</button>' : '') + '</div>';
+  }
+  $('ini-horario').innerHTML = html;
+  if ($('btn-mi-horario')) $('btn-mi-horario').onclick = function () { pantallaHorario(null); };
+  if ($('btn-mi-disp')) $('btn-mi-disp').onclick = function () { pantallaDisp(null); };
+  if ($('ini-aviso-disp')) $('ini-aviso-disp').onclick = function () { pantallaDisp(hp.disp_siguiente.lunes); };
+}
+
+/* ---- Mi horario ---- */
+var VH = { lunes: null, datos: null };
+function cacheSemanas() { return LS.get('fich_semanas', {}) || {}; }
+function pantallaHorario(lunes) {
+  VH.lunes = lunes || lunesDe(hoyLocal());
+  var c = cacheSemanas()[VH.lunes]; VH.datos = c || null;
+  mostrar('scr-horario'); pintarHorario(); cargarHorario();
+}
+function cargarHorario() {
+  var l = VH.lunes;
+  rpc('hor_mi_semana', { p_token: S.token, p_lunes: l }).then(function (r) {
+    if (VH.lunes !== l) return;
+    S.online = true; VH.datos = r;
+    var c = cacheSemanas(); c[l] = r;
+    var ks = Object.keys(c).sort(); while (ks.length > 6) delete c[ks.shift()];
+    LS.set('fich_semanas', c); pintarHorario();
+  }, function (e) {
+    if (e.tipo === 'red') { S.online = false; pintarHorario(); }
+    else if (e.codigo === 'sesion_invalida') { S.token = null; guardar(); pedirDeNuevo(); }
+  });
+}
+function pintarHorario() {
+  var l = VH.lunes, hoy = hoyLocal(), est = lunesDe(hoy);
+  $('vh-rango').textContent = rangoSem(l);
+  $('vh-cual').textContent = l === est ? 'Esta semana' : l === fMas(est, 7) ? 'Semana siguiente' : l < est ? 'Semana pasada' : 'Próximamente';
+  var d = VH.datos;
+  if (!d) { $('vh-resumen').innerHTML = ''; $('vh-dias').innerHTML = '<div class="vacio-zona" style="grid-row:1/8">' + (S.online ? 'Cargando…' : 'Sin conexión. Conéctate para ver esta semana.') + '</div>'; return; }
+  var tot = 0, ndias = 0, filas = '';
+  // Escala de la barra: de 7:00 a 22:00, ampliada si algún turno sale de ahí
+  var ini = 420, fin = 1320;
+  d.dias.forEach(function (x) { var t = x.turno; if (t && t.tipo === 'trabajo') { ini = Math.min(ini, minDe(t.t1_ini)); fin = Math.max(fin, minDe(t.t2_fin || t.t1_fin)); } });
+  var NOM = { libre: 'Libre', vacaciones: 'Vacaciones', ausencia: 'Ausencia' };
+  d.dias.forEach(function (x, i) {
+    var t = x.turno, trab = t && t.tipo === 'trabajo', m = trab ? t.minutos : 0;
+    tot += m; if (m) ndias++;
+    var barra = trab ? '<div class="bh">' + [[t.t1_ini, t.t1_fin], [t.t2_ini, t.t2_fin]].filter(function (z) { return z[0]; }).map(function (z) {
+      var a = minDe(z[0]), b = minDe(z[1]);
+      return '<span style="left:' + ((a - ini) / (fin - ini) * 100).toFixed(1) + '%;width:' + Math.max(2, (b - a) / (fin - ini) * 100).toFixed(1) + '%"></span>';
+    }).join('') + '</div>' : '';
+    var hrs = trab ? '<span>' + hhmm(t.t1_ini) + '–' + hhmm(t.t1_fin) + '</span><span>' + (t.t2_ini ? hhmm(t.t2_ini) + '–' + hhmm(t.t2_fin) : '') + '</span>'
+      : (t ? NOM[t.tipo] || t.tipo : 'Sin turno');
+    var dnum = new Date(x.fecha + 'T12:00:00Z').getUTCDate();
+    filas += '<div class="d7' + (trab ? '' : ' libre') + (x.fecha === hoy ? ' hoy' : '') + '" aria-label="' + h(fLarga(x.fecha)) + '">' +
+      '<span class="num"><small>' + DIAS_C[i] + '</small><b>' + dnum + '</b></span>' +
+      '<span class="mig"><span class="hrs">' + hrs + '</span>' + barra + (t && t.nota ? '<span class="nt">📝 ' + h(t.nota) + '</span>' : '') + '</span>' +
+      '<span class="tot">' + durTxt(m) + '</span></div>';
+  });
+  $('vh-resumen').innerHTML = '<span><b>' + (durTxt(tot) || '0 h') + '</b> previstas</span><span><b>' + ndias + '</b> ' + (ndias === 1 ? 'día' : 'días') + ' de trabajo</span>' +
+    (!S.online ? '<span style="color:var(--yellow)">Sin conexión: última copia</span>' : '');
+  $('vh-dias').innerHTML = filas;
+  $('vh-ant').style.visibility = l > fMas(est, -28) ? 'visible' : 'hidden';
+  $('vh-sig').style.visibility = l < fMas(est, 21) ? 'visible' : 'hidden';
+}
+$('vh-ant').onclick = function () { pantallaHorario(fMas(VH.lunes, -7)); };
+$('vh-sig').onclick = function () { pantallaHorario(fMas(VH.lunes, 7)); };
+$('vh-volver').onclick = function () { pantallaInicio(); };
+
+/* ---- Mi disponibilidad ---- */
+var DI = { lunes: null, datos: null, cargando: false };
+function pantallaDisp(lunes) {
+  var est = lunesDe(hoyLocal());
+  DI.lunes = lunes || fMas(est, 7); DI.datos = null;
+  mostrar('scr-disp'); pintarDisp(); cargarDisp();
+}
+function cargarDisp() {
+  var l = DI.lunes; DI.cargando = true;
+  return rpc('hor_mi_disponibilidad', { p_token: S.token, p_lunes: l }).then(function (r) {
+    if (DI.lunes !== l) return;
+    S.online = true; DI.datos = r;
+  }, function (e) {
+    if (e.tipo === 'red') S.online = false;
+    else if (e.codigo === 'sesion_invalida') { S.token = null; guardar(); pedirDeNuevo(); }
+  }).then(function () { DI.cargando = false; if ($('scr-disp').classList.contains('on')) pintarDisp(); });
+}
+function dispTxt(x) {
+  if (!x) return null;
+  if (x.estado === 'no') return 'No puedo';
+  if (x.estado === 'todo') return 'Todo el día';
+  return hhmm(x.d1_ini) + '–' + hhmm(x.d1_fin) + (x.d2_ini ? ' · ' + hhmm(x.d2_ini) + '–' + hhmm(x.d2_fin) : '');
+}
+function pintarDisp() {
+  var est = lunesDe(hoyLocal()), l = DI.lunes, d = DI.datos;
+  $('di-p0').classList.toggle('on', l === est); $('di-p1').classList.toggle('on', l === fMas(est, 7));
+  if (!d) {
+    $('di-plazo').innerHTML = rangoSem(l);
+    $('di-dias').innerHTML = '<div class="vacio-zona" style="grid-row:1/8">' + (DI.cargando ? 'Cargando…' : 'Sin conexión. Necesitas internet para ver y cambiar tu disponibilidad.') + '</div>';
+    $('di-copiar').style.visibility = 'hidden'; return;
+  }
+  var falta = 7 - d.dias_indicados;
+  $('di-plazo').innerHTML = '<b style="color:var(--text)">' + h(rangoSem(d.lunes)) + '</b><br>' +
+    (d.completa ? '<b class="ok">✓ Enviada</b>' + (d.plazo_pasado && l !== est ? ' · los cambios se avisan a la oficina' : '')
+      : d.plazo_pasado ? '<b class="ven">Plazo vencido</b> · faltan ' + falta + (falta === 1 ? ' día' : ' días')
+      : '<b class="no">Faltan ' + falta + (falta === 1 ? ' día' : ' días') + '</b> · plazo ' + h(plazoTxt(d.limite)));
+  $('di-dias').innerHTML = d.dias.map(function (x, i) {
+    var t = dispTxt(x.disp), cls = !x.disp ? 'falta' : x.disp.estado === 'no' ? 'no' : x.disp.estado === 'todo' ? 'todo' : 'mono' + (x.disp.d2_ini ? ' dos' : '');
+    var dnum = new Date(x.fecha + 'T12:00:00Z').getUTCDate();
+    return '<button class="dd' + (!x.editable ? ' pasado' : !x.disp ? ' falta' : '') + '" data-f="' + x.fecha + '"' + (x.editable ? '' : ' disabled') + ' aria-label="' + h(fLarga(x.fecha)) + '">' +
+      '<span class="num"><small>' + DIAS_C[i] + '</small><b>' + dnum + '</b></span>' +
+      '<span class="val ' + cls + '">' + h(t || (x.editable ? 'Toca para indicar' : '—')).replace(' · ', '<br>') + '</span>' +
+      (x.editable ? '<span class="ir">›</span>' : '') + '</button>';
+  }).join('');
+  var hayAnt = d.dias.some(function (x) { return x.editable && x.anterior; });
+  $('di-copiar').style.visibility = hayAnt ? 'visible' : 'hidden';
+}
+$('di-p0').onclick = function () { pantallaDisp(lunesDe(hoyLocal())); };
+$('di-p1').onclick = function () { pantallaDisp(fMas(lunesDe(hoyLocal()), 7)); };
+$('di-volver').onclick = function () { pantallaInicio(); sincronizar(); };
+$('di-dias').addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-f]'); if (!b || b.disabled || !DI.datos) return;
+  abrirDia(b.getAttribute('data-f'));
+});
+function limpiaDisp(x) { return { estado: x.estado, d1_ini: x.d1_ini || null, d1_fin: x.d1_fin || null, d2_ini: x.d2_ini || null, d2_fin: x.d2_fin || null }; }
+function guardarDias(lista) {
+  return rpc('hor_guardar_disponibilidad', { p_token: S.token, p_dias: lista });
+}
+function errorDisp(e) {
+  var t = e.tipo === 'red' ? 'Sin conexión. Inténtalo cuando tengas internet.'
+    : e.codigo === 'horas_invalidas' ? 'Revisa las horas: el «hasta» debe ser posterior y las franjas no pueden solaparse.'
+    : e.codigo === 'fecha_no_editable' ? 'Ese día ya no se puede cambiar.' : textoError(e);
+  capa('<h2>No se pudo guardar</h2><p>' + h(t) + '</p><button class="btn pri" id="de-ok">Entendido</button>');
+  $('de-ok').onclick = cerrarCapa;
+}
+$('di-copiar').onclick = function () {
+  var d = DI.datos; if (!d) return;
+  var lista = d.dias.filter(function (x) { return x.editable && x.anterior; }).map(function (x) { return Object.assign({ fecha: x.fecha }, limpiaDisp(x.anterior)); });
+  var pisa = d.dias.some(function (x) { return x.editable && x.anterior && x.disp; });
+  var hacer = function () {
+    cerrarCapa();
+    guardarDias(lista).then(function () { return cargarDisp(); }).then(refrescarPerfilHor, errorDisp);
+  };
+  if (!pisa) return hacer();
+  capa('<h2>¿Copiar la semana pasada?</h2><p>Se cambiarán los días que ya habías indicado esta semana por los de la semana pasada.</p>' +
+    '<div class="fila"><button class="btn lin" id="cp-no">No</button><button class="btn pri" id="cp-si">Copiar</button></div>');
+  $('cp-no').onclick = cerrarCapa; $('cp-si').onclick = hacer;
+};
+function refrescarPerfilHor() {
+  return rpc('fichaje_mi_perfil', { p_token: S.token }).then(function (p) { aplicarPerfil(p); }, function () {});
+}
+function aplicarPerfil(p) {
+  S.oficina = !!(p && p.oficina);
+  HORP = p ? { tiene_horario: !!p.tiene_horario, indica_disponibilidad: !!p.indica_disponibilidad, disp_siguiente: p.disp_siguiente || null } : null;
+  guardar(); guardarHorP();
+}
+
+/* ---- Un día: teclado grande ---- */
+var ED = null;   // { fecha, modo, v:[d1_ini,d1_fin,d2_ini,d2_fin], dos, act, buf }
+function abrirDia(fecha) {
+  var x = DI.datos.dias.filter(function (z) { return z.fecha === fecha; })[0];
+  var dp = x.disp;
+  ED = { fecha: fecha, modo: dp ? dp.estado : 'franjas', v: [null, null, null, null], dos: false, act: 0, buf: '' };
+  if (dp && dp.estado === 'franjas') { ED.v = [dp.d1_ini, dp.d1_fin, dp.d2_ini, dp.d2_fin].map(function (t) { return t ? hhmm(t) : null; }); ED.dos = !!dp.d2_ini; ED.act = -1; }
+  $('dd-titulo').textContent = fLarga(fecha);
+  mostrar('scr-dia'); pintarDia();
+}
+function campoHtml(i) {
+  var v = ED.act === i && ED.buf ? ED.buf : null, txt;
+  if (v != null) { var s = (v + '____').slice(0, 4); txt = s.slice(0, 2).replace(/_/g, '<span class="ph">_</span>') + ':' + s.slice(2).replace(/_/g, '<span class="ph">_</span>'); }
+  else txt = ED.v[i] ? ED.v[i] : '<span class="ph">--:--</span>';
+  return '<button class="campo-h' + (ED.act === i ? ' act' : '') + '" data-c="' + i + '">' + txt + '</button>';
+}
+function pintarDia() {
+  document.querySelectorAll('#scr-dia .modos button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === ED.modo); });
+  var c = $('dd-cuerpo'), x = DI.datos.dias.filter(function (z) { return z.fecha === ED.fecha; })[0];
+  var i0 = DI.datos.dias.indexOf(x), ayer = i0 > 0 ? DI.datos.dias[i0 - 1].disp : null;
+  var atajos = '<div class="atajos">' + (ayer ? '<button id="dd-ayer">Igual que ayer</button>' : '') + (x.anterior ? '<button id="dd-semana">Igual que la semana pasada</button>' : '') + '</div>';
+  if (ED.modo !== 'franjas') {
+    c.innerHTML = '<div class="vacio-zona">' + (ED.modo === 'todo' ? '✅ Puedes trabajar <b>&nbsp;todo el día</b>' : '⛔ <b>&nbsp;No puedes</b>&nbsp;trabajar este día') + '</div>' + atajos;
+  } else {
+    c.innerHTML =
+      '<div class="franja"><span class="lbl">Desde</span>' + campoHtml(0) + '<span>a</span>' + campoHtml(1) + (ED.dos ? '<span style="width:44px;flex-shrink:0"></span>' : '') + '</div>' +
+      (ED.dos ? '<div class="franja"><span class="lbl">y de</span>' + campoHtml(2) + '<span>a</span>' + campoHtml(3) + '<button class="quitar" id="dd-quitar" aria-label="Quitar la segunda franja">×</button></div>'
+              : '<button class="mas-franja" id="dd-mas">+ Añadir otra franja (horario partido)</button>') +
+      '<div class="msg-dia" id="dd-msg"></div>' +
+      '<div class="tec-h" id="dd-tec">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(function (d) { return '<button data-k="' + d + '">' + d + '</button>'; }).join('') +
+      '<button class="tk-bor" data-k="del">Borrar</button><button data-k="0">0</button><button class="tk-sig" data-k="sig">Siguiente</button></div>' + atajos;
+  }
+  if ($('dd-ayer')) $('dd-ayer').onclick = function () { copiarEnEditor(ayer); };
+  if ($('dd-semana')) $('dd-semana').onclick = function () { copiarEnEditor(x.anterior); };
+  if ($('dd-mas')) $('dd-mas').onclick = function () { ED.dos = true; ED.act = 2; ED.buf = ''; pintarDia(); };
+  if ($('dd-quitar')) $('dd-quitar').onclick = function () { ED.dos = false; ED.v[2] = ED.v[3] = null; if (ED.act > 1) ED.act = -1; pintarDia(); };
+}
+function copiarEnEditor(dp) {
+  ED.modo = dp.estado; ED.buf = ''; ED.act = -1;
+  ED.v = dp.estado === 'franjas' ? [dp.d1_ini, dp.d1_fin, dp.d2_ini, dp.d2_fin].map(function (t) { return t ? hhmm(t) : null; }) : [null, null, null, null];
+  ED.dos = !!(dp.estado === 'franjas' && dp.d2_ini);
+  pintarDia();
+}
+function msgDia(t) { if ($('dd-msg')) $('dd-msg').textContent = t || ''; }
+function cerrarCampo() {   // pasa lo tecleado al campo activo; devuelve false si no es una hora válida
+  if (ED.act < 0 || !ED.buf) return true;
+  var b = ED.buf.length === 3 ? '0' + ED.buf : ED.buf.length <= 2 ? ('0' + ED.buf).slice(-2) + '00' : ED.buf;
+  var hh = +b.slice(0, 2), mm = +b.slice(2, 4);
+  if (hh > 23 || mm > 59) { msgDia('«' + b.slice(0, 2) + ':' + b.slice(2) + '» no es una hora válida.'); ED.buf = ''; pintarDiaCampos(); return false; }
+  ED.v[ED.act] = b.slice(0, 2) + ':' + b.slice(2);
+  ED.buf = '';
+  // «hasta» posterior a «desde»
+  var i = ED.act, a = ED.v[i - (i % 2)], z = ED.v[i - (i % 2) + 1];
+  if (a && z && minDe(z) <= minDe(a)) { msgDia('El «hasta» tiene que ser más tarde que el «desde».'); return false; }
+  if (ED.dos && ED.v[1] && ED.v[2] && minDe(ED.v[2]) < minDe(ED.v[1])) { msgDia('La segunda franja tiene que empezar después de la primera.'); return false; }
+  msgDia(''); return true;
+}
+function pintarDiaCampos() {
+  document.querySelectorAll('#dd-cuerpo .campo-h').forEach(function (b) {
+    var i = +b.getAttribute('data-c'); b.outerHTML = campoHtml(i);
+  });
+}
+function siguienteCampo() {
+  var max = ED.dos ? 3 : 1;
+  if (!cerrarCampo()) { pintarDiaCampos(); return; }
+  var n = ED.act + 1;
+  while (n <= max && ED.v[n]) n++;
+  ED.act = n <= max ? n : -1;
+  pintarDiaCampos();
+}
+$('dd-cuerpo').addEventListener('click', function (ev) {
+  var c = ev.target.closest('[data-c]');
+  if (c) { if (!cerrarCampo()) { pintarDiaCampos(); } ED.act = +c.getAttribute('data-c'); ED.buf = ''; ED.v[ED.act] = null; pintarDiaCampos(); return; }
+  var k = ev.target.closest('[data-k]'); if (!k) return;
+  var key = k.getAttribute('data-k');
+  if (ED.act < 0) { ED.act = [0, 1, 2, 3].filter(function (i) { return (i < 2 || ED.dos) && !ED.v[i]; })[0]; if (ED.act == null) { ED.act = 0; ED.v[0] = null; } }
+  msgDia('');
+  if (key === 'del') {
+    if (ED.buf) ED.buf = ED.buf.slice(0, -1);
+    else if (ED.v[ED.act]) ED.v[ED.act] = null;
+    else if (ED.act > 0) { ED.act--; ED.v[ED.act] = null; }
+    pintarDiaCampos(); return;
+  }
+  if (key === 'sig') { siguienteCampo(); return; }
+  // Primera cifra 3–9: se entiende como hora de un dígito (9 → 09)
+  if (!ED.buf && +key >= 3) ED.buf = '0' + key;
+  else if (ED.buf.length === 2 && +key >= 6) { msgDia('Los minutos van de 00 a 59.'); return; }
+  else ED.buf += key;
+  if (ED.buf.length >= 4) siguienteCampo(); else pintarDiaCampos();
+});
+document.querySelectorAll('#scr-dia .modos button').forEach(function (b) {
+  b.onclick = function () { ED.modo = b.getAttribute('data-m'); if (ED.modo === 'franjas' && !ED.v[0]) { ED.act = 0; ED.buf = ''; } pintarDia(); };
+});
+$('dd-cancelar').onclick = function () { ED = null; mostrar('scr-disp'); pintarDisp(); };
+$('dd-guardar').onclick = function () {
+  var dato = { fecha: ED.fecha, estado: ED.modo };
+  if (ED.modo === 'franjas') {
+    if (!cerrarCampo()) { pintarDiaCampos(); return; }
+    ED.act = -1; pintarDiaCampos();
+    if (!ED.v[0] || !ED.v[1]) return msgDia('Escribe desde qué hora y hasta qué hora puedes.');
+    if (ED.dos && (!ED.v[2] || !ED.v[3])) return msgDia('Completa la segunda franja o quítala con ×.');
+    if (minDe(ED.v[1]) <= minDe(ED.v[0]) || (ED.dos && (minDe(ED.v[3]) <= minDe(ED.v[2]) || minDe(ED.v[2]) < minDe(ED.v[1])))) return msgDia('Revisa las horas: cada «hasta» debe ser posterior a su «desde».');
+    dato.d1_ini = ED.v[0]; dato.d1_fin = ED.v[1];
+    if (ED.dos) { dato.d2_ini = ED.v[2]; dato.d2_fin = ED.v[3]; }
+  }
+  var b = $('dd-guardar'); b.disabled = true; b.textContent = 'Guardando…';
+  guardarDias([dato]).then(function () {
+    ED = null; mostrar('scr-disp'); return cargarDisp().then(refrescarPerfilHor);
+  }, errorDisp).then(function () { b.disabled = false; b.textContent = 'Guardar'; });
+};
 
 /* ================= Arranque ================= */
 (function arrancar() {
