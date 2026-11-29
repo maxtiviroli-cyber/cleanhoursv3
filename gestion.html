@@ -186,6 +186,18 @@ tbody tr:hover{background:#F8F9FC}
 /* ── RESPONSIVE ─────────────────────────────────────── */
 #plan-mobile{display:none}
 @media(max-width:768px){#plan-desktop{display:none}#plan-mobile{display:block}}
+/* Planning ordenador: resumen y filtros encima del mes */
+.pd-barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.pd-grupo{display:flex;background:#E8EAF0;border-radius:16px;padding:2px}
+.pd-fecha{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.pd-fecha input{font-size:13px;padding:5px 8px;height:32px;width:auto;box-sizing:border-box}
+.pd-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.pd-boxes .pm-box{padding:12px 16px}
+.pd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pd-chips .pm-chip{flex:0 0 auto;padding:4px 12px;font-size:12px}
+.pm-fondo{position:fixed;inset:0;background:rgba(20,22,33,.45);z-index:3000;display:flex;align-items:flex-end;justify-content:center}
+.pm-hoja{width:100%;max-width:480px;max-height:85vh;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:769px){.pm-fondo{align-items:center}.pm-hoja{max-width:560px;border-radius:16px}}
 .pm-box{text-align:left;border:none;border-radius:10px;padding:8px 10px;cursor:pointer;font-family:inherit}
 .pm-chip{flex:1 1 auto;min-height:28px;padding:3px 7px;border-radius:10px;font-size:11px;line-height:1.15;text-align:center;font-weight:600;white-space:normal;cursor:pointer;border:1px solid #E2E5ED;background:#fff;color:#5B6275;font-family:inherit}
 .pm-chip.on{border-color:var(--primary);background:#EEF3FF;color:#2F5FDF}
@@ -334,6 +346,7 @@ tbody tr:hover{background:#F8F9FC}
   <!-- ══ PANEL: PLANNING ════════════════════════════════ -->
   <div class="panel" id="panel-planning">
     <div id="plan-mobile"></div>
+    <div id="plan-hoja"></div>
     <div id="plan-desktop">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
       <div><h2 style="font-size:20px;font-weight:700">Planning</h2></div>
@@ -345,6 +358,8 @@ tbody tr:hover{background:#F8F9FC}
         <button id="plan-alertas-btn" onclick="mostrarAlertas(true)" title="Alertas pendientes" style="display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;border:none;background:#FEE2E2;color:#B91C1C;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Alertas <span class="n" style="background:#DC2626;color:#fff;border-radius:9px;padding:0 6px;font-size:11px">0</span></button>
       </div>
     </div>
+
+    <div id="plan-resumen"></div>
 
     <!-- Leyenda plataformas -->
     <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap">
@@ -4452,6 +4467,8 @@ function renderPlanning(){
   var monthRes=reservas.filter(function(r){
     return r.fecha_entrada<=monthPfx+'-31' && r.fecha_salida>=monthPfx+'-01';
   });
+  var selR=(typeof pmRango==='function')?pmRango():{d:'',h:''};
+  var enSel=function(ds){ return ds>=selR.d && ds<=selR.h; };
 
   // Build grid
   var cellW=38; // px per day (ancho suficiente para mostrar '10P' completo)
@@ -4472,7 +4489,8 @@ function renderPlanning(){
     var dow=new Date(planYear,planMonth,d).getDay();
     var isSun=dow===0; var isSat=dow===6;
     var dcolor=(isToday?'var(--primary)':isSun?'var(--danger)':'var(--text2)');
-    h+='<div style="width:'+cellW+'px;flex-shrink:0;text-align:center;padding:4px 0 6px;background:'+(isToday?'#D9E4FF':'transparent')+';border-left:1px solid #B8BFCF">';
+    var sel=enSel(ds);
+    h+='<div style="width:'+cellW+'px;flex-shrink:0;text-align:center;padding:4px 0 6px;background:'+(isToday?'#D9E4FF':(sel?'#FFE7B8':'transparent'))+';border-left:1px solid #B8BFCF'+(sel?';box-shadow:inset 0 -3px 0 #F59E0B':'')+'">';
     h+='<div style="font-size:9px;font-weight:600;color:'+dcolor+';text-transform:uppercase;letter-spacing:.02em">'+dowAbbr[dow]+'</div>';
     h+='<div style="font-size:11px;font-weight:'+(isToday?'700':'500')+';color:'+dcolor+'">'+d+'</div>';
     h+='</div>';
@@ -4490,7 +4508,7 @@ function renderPlanning(){
       var isToday=ds===todayStr;
       var dow=new Date(planYear,planMonth,d).getDay();
       var isSat=dow===6; var isSun=dow===0;
-      var bg=isToday?'#D9E4FF':(isSat||isSun?'#E7E9EF':'#F5F6F9');
+      var bg=isToday?'#D9E4FF':(enSel(ds)?'#FFF3DC':(isSat||isSun?'#E7E9EF':'#F5F6F9'));
       var pisoEsc=piso.replace(/'/g,"\\'");
       cellsH+='<div onclick="planNuevaReserva(\''+pisoEsc+'\',\''+ds+'\')" title="Nueva reserva — '+piso+' '+d+'/'+(planMonth+1)+'" style="width:'+cellW+'px;flex-shrink:0;height:100%;background:'+bg+';border-left:1px solid #B8BFCF;cursor:pointer"></div>';
     }
@@ -4546,17 +4564,24 @@ function renderPlanning(){
   }
 
   // Sectores configurables (Configuración > Sectores del Planning)
+  var _filas=0;
   getPlanSectores().forEach(function(sec){
     if(!sec.pisos || !sec.pisos.length) return;
+    if(planDesk.sector!=='Todos' && planDesk.sector!==sec.nombre) return;
+    var pisosSec=sec.pisos.filter(function(p){ return !planDesk.soloRes || monthRes.some(function(r){ return r.piso===p; }); });
+    if(!pisosSec.length) return;
+    _filas+=pisosSec.length;
     h+='<div style="padding:5px 12px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);background:#F8F9FC;border-bottom:1px solid #F0F2F7;position:sticky;left:0;z-index:11">'+planEscHtml(sec.nombre)+'</div>';
-    sec.pisos.forEach(renderPisoRow);
+    pisosSec.forEach(renderPisoRow);
   });
+  if(!_filas) h+='<div style="padding:24px;font-size:13px;color:var(--text2);position:sticky;left:0">Ningún piso con reservas este mes'+(planDesk.sector!=='Todos'?' en '+planEscHtml(planDesk.sector):'')+'.</div>';
 
   h+='</div>';
 
   var grid=document.getElementById('plan-grid');
   if(grid) grid.innerHTML=h;
   if(typeof renderPlanMobile==='function') renderPlanMobile();
+  if(typeof renderPlanResumen==='function') renderPlanResumen();
   if(typeof actualizarCampanaAlertas==='function') actualizarCampanaAlertas();
 }
 
@@ -4568,14 +4593,21 @@ function pmRango(){ if(!planMob.desde){ planMob.desde=planMob.hasta=pmHoyMas(0);
 function pmEsPeriodo(){ var R=pmRango(); return R.d!==R.h; }
 function pmCorta(y){ var t=pmParse(y).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}); return t.charAt(0).toUpperCase()+t.slice(1); }
 function pmRangoTxt(){ var R=pmRango(); return R.d===R.h ? pmFechaLarga(pmParse(R.d)) : pmCorta(R.d)+' – '+pmCorta(R.h); }
-function pmDia(off){ planMob.desde=planMob.hasta=pmHoyMas(off); planMob.mas=false; renderPlanMobile(); }
+var planDesk={sector:'Todos', soloRes:false};   // filtros del mes (ordenador)
+function pmRefrescar(){
+  renderPlanning();
+  // En ordenador, el calendario se desplaza hasta el primer día elegido
+  var sc=document.getElementById('plan-scroll'), p=pmParse(pmRango().d);
+  if(sc && window.innerWidth>768 && p.getMonth()===planMonth && p.getFullYear()===planYear) sc.scrollLeft=Math.max(0,(p.getDate()-2)*38);
+}
+function pmDia(off){ planMob.desde=planMob.hasta=pmHoyMas(off); planMob.mas=false; pmRefrescar(); }
 function pmToggleMas(){ planMob.mas=!planMob.mas; renderPlanMobile(); }
 function pmAplicarFechas(){
   var d=(document.getElementById('pm-f-desde')||{}).value, h=(document.getElementById('pm-f-hasta')||{}).value;
   if(!d) return toast('Elige una fecha');
   if(planMob.modo==='dia' || !h) h=d;
   if(h<d){ var t=d; d=h; h=t; }
-  planMob.desde=d; planMob.hasta=h; planMob.mas=false; renderPlanMobile();
+  planMob.desde=d; planMob.hasta=h; planMob.mas=false; pmRefrescar();
 }
 // Notas para compartir: solo se guardan mientras la página está abierta (no van a la base de datos)
 function pmNotaKey(r){ var R=pmRango(); return planMob.sheet+'|'+R.d+'_'+R.h+'|'+r.id; }
@@ -4595,6 +4627,47 @@ function pmListas(){
   };
 }
 function pmSet(k,v){ planMob[k]=v; renderPlanMobile(); }
+function pdSet(k,v){ planDesk[k]=v; renderPlanning(); }
+function pdModo(m){ planMob.modo=m; renderPlanResumen(); }
+function pdAplicar(){
+  var d=(document.getElementById('pd-f-desde')||{}).value, h=(document.getElementById('pd-f-hasta')||{}).value;
+  if(!d) return toast('Elige una fecha');
+  if(planMob.modo==='dia' || !h) h=d;
+  if(h<d){ var t=d; d=h; h=t; }
+  planMob.desde=d; planMob.hasta=h;
+  // Si el periodo empieza en otro mes, el calendario va a ese mes
+  var p=pmParse(d); if(p.getMonth()!==planMonth || p.getFullYear()!==planYear){ planMonth=p.getMonth(); planYear=p.getFullYear(); }
+  pmRefrescar();
+}
+// Resumen del Planning en ordenador (mismas opciones que en el móvil)
+function renderPlanResumen(){
+  var el=document.getElementById('plan-resumen'); if(!el) return;
+  var L=pmListas(), R=pmRango(), per=planMob.modo==='periodo';
+  var esHoy=(R.d===R.h&&R.d===pmHoyMas(0)), esMan=(R.d===R.h&&R.d===pmHoyMas(1));
+  var h='<div class="pd-barra">';
+  h+='<div class="pd-grupo"><button class="pm-tab'+(esHoy?' on':'')+'" onclick="pmDia(0)">Hoy</button><button class="pm-tab'+(esMan?' on':'')+'" onclick="pmDia(1)">Mañana</button></div>';
+  h+='<div class="pd-grupo"><button class="pm-seg'+(!per?' on':'')+'" onclick="pdModo(\'dia\')">Un día</button><button class="pm-seg'+(per?' on':'')+'" onclick="pdModo(\'periodo\')">Periodo</button></div>';
+  h+='<div class="pd-fecha">'+(per?'Desde':'Fecha')+' <input type="date" id="pd-f-desde" value="'+R.d+'" onchange="'+(per?'':'pdAplicar()')+'">';
+  if(per) h+=' Hasta <input type="date" id="pd-f-hasta" value="'+R.h+'"> <button class="btn btn-primary btn-sm" onclick="pdAplicar()">Ver</button>';
+  h+='</div>';
+  h+='<div style="font-size:13px;font-weight:700;color:'+(esHoy||esMan?'var(--text)':'#2F5FDF')+'">'+planEscHtml(pmRangoTxt())+'</div>';
+  h+='</div>';
+  var box=function(k,n,lbl,bg,c1,c2){ return '<button class="pm-box" onclick="pmOpen(\''+k+'\')" title="Ver lista, añadir notas y compartir" style="background:'+bg+'"><div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:26px;font-weight:700;color:'+c1+'">'+n+'</span><span style="font-size:12px;color:'+c2+';font-weight:600">Ver lista &#8250;</span></div><div style="font-size:13px;font-weight:600;color:'+c2+';margin-top:2px">'+lbl+'</div></button>'; };
+  h+='<div class="pd-boxes">';
+  h+=box('sal',L.sal.length,'Salidas · limpiar','#FFF4E5','#B45309','#7C4A0B');
+  h+=box('ent',L.ent.length,'Entradas','#E8F7EE','#15803D','#166534');
+  h+=box('ocu',L.ocu.length,'Ocupados','#EEF3FF','#2F5FDF','#2547A8');
+  h+='</div>';
+  h+='<div class="pd-barra" style="justify-content:space-between">';
+  h+='<div class="pd-chips">';
+  ['Todos'].concat(getPlanSectores().map(function(s){return s.nombre;})).forEach(function(nm){
+    h+='<button class="pm-chip'+(planDesk.sector===nm?' on':'')+'" data-sec="'+planEscHtml(nm)+'" onclick="pdSet(\'sector\',this.getAttribute(\'data-sec\'))">'+planEscHtml(nm)+'</button>';
+  });
+  h+='</div>';
+  h+='<div class="pd-grupo"><button class="pm-seg'+(planDesk.soloRes?' on':'')+'" onclick="pdSet(\'soloRes\',true)">Con reserva</button><button class="pm-seg'+(!planDesk.soloRes?' on':'')+'" onclick="pdSet(\'soloRes\',false)">Todos los pisos</button></div>';
+  h+='</div>';
+  el.innerHTML=h;
+}
 function renderPlanMobile(){
   var el=document.getElementById('plan-mobile'); if(!el) return;
   var L=pmListas(), base=pmBaseDate();
@@ -4704,12 +4777,16 @@ function renderPlanMobile(){
   if(!filas) g+='<div style="padding:20px;text-align:center;font-size:12px;color:#9CA3B8">'+(planMob.todo?'Sin reservas desde esta fecha':'Sin reservas en estos 7 días')+'</div>';
   g+='</div>';
   h+='<div style="overflow:auto;background:#fff;border-radius:10px;border:1px solid #E8EAF0;max-height:calc(100vh - 300px)">'+g+'</div>';
-  // Ventana compartible
-  if(planMob.sheet) h+=pmSheetHtml(L, base);
   el.innerHTML=h;
+  pmPintarHoja();
 }
-function pmOpen(k){ planMob.sheet=k; renderPlanMobile(); }
-function pmClose(){ planMob.sheet=''; renderPlanMobile(); }
+function pmEsOrdenador(){ return window.innerWidth>768; }
+function pmPintarHoja(){
+  var host=document.getElementById('plan-hoja'); if(!host) return;
+  host.innerHTML=planMob.sheet ? pmSheetHtml(pmListas(), pmBaseDate()) : '';
+}
+function pmOpen(k){ planMob.sheet=k; pmPintarHoja(); }
+function pmClose(){ planMob.sheet=''; pmPintarHoja(); }
 function pmSheetHtml(L, base){
   var k=planMob.sheet;
   var cfg={
@@ -4723,8 +4800,8 @@ function pmSheetHtml(L, base){
   var grupos={};
   cfg.list.forEach(function(r){ var s=pmSectorDe(r.piso); (grupos[s]=grupos[s]||[]).push(r); });
   var nombres=Object.keys(grupos).sort(function(a,b){ return (orden[a]==null?99:orden[a])-(orden[b]==null?99:orden[b]); });
-  var h='<div onclick="if(event.target===this)pmClose()" style="position:fixed;inset:0;background:rgba(20,22,33,.45);z-index:3000;display:flex;align-items:flex-end;justify-content:center">';
-  h+='<div style="width:100%;max-width:480px;max-height:85vh;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden">';
+  var h='<div class="pm-fondo" onclick="if(event.target===this)pmClose()">';
+  h+='<div class="pm-hoja">';
   h+='<div id="pm-share-card" style="overflow:auto;background:#fff">';
   h+='<div style="padding:16px 16px 10px 16px;border-bottom:1px solid #EEF0F4;display:flex;align-items:flex-start;gap:10px">';
   h+='<div style="flex-grow:1"><div style="font-size:18px;font-weight:700;color:'+cfg.c+'">'+cfg.t+' ('+cfg.list.length+')</div><div style="font-size:12px;color:#5B6275;margin-top:2px">Servap Turístics · '+pmRangoTxt()+'</div></div>';
@@ -4746,7 +4823,12 @@ function pmSheetHtml(L, base){
   });
   h+='</div></div>';
   h+='<div style="display:flex;gap:8px;padding:10px 16px 18px 16px;border-top:1px solid #EEF0F4">';
-  h+='<button id="pm-share-btn" onclick="pmShareImage()" style="flex-grow:1;height:46px;border-radius:10px;border:none;background:#25D366;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Compartir imagen</button>';
+  if(pmEsOrdenador()){
+    h+='<button id="pm-copy-btn" onclick="pmShareImage(\'copiar\')" title="Luego pégala con Ctrl+V en WhatsApp Web" style="flex-grow:1;height:46px;border-radius:10px;border:none;background:#25D366;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Copiar imagen</button>';
+    h+='<button id="pm-share-btn" onclick="pmShareImage(\'descargar\')" style="height:46px;padding:0 16px;border-radius:10px;border:1px solid #E2E5ED;background:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Descargar</button>';
+  } else {
+    h+='<button id="pm-share-btn" onclick="pmShareImage()" style="flex-grow:1;height:46px;border-radius:10px;border:none;background:#25D366;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Compartir imagen</button>';
+  }
   h+='<button onclick="pmClose()" style="height:46px;padding:0 16px;border-radius:10px;border:1px solid #E2E5ED;background:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Cerrar</button>';
   h+='</div></div></div>';
   return h;
@@ -4760,11 +4842,12 @@ function pmLoadHtml2canvas(){
     document.head.appendChild(s);
   });
 }
-function pmShareImage(){
+function pmShareImage(modo){
   var card=document.getElementById('pm-share-card'); if(!card) return;
-  var btn=document.getElementById('pm-share-btn'); if(btn){ btn.disabled=true; btn.textContent='Preparando imagen…'; }
+  var btn=document.getElementById(modo==='copiar'?'pm-copy-btn':'pm-share-btn'), txtBtn=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='Preparando imagen…'; }
   var nombre='servap-'+({sal:'salidas',ent:'entradas',ocu:'ocupados'}[planMob.sheet]||'planning')+'-'+pmRango().d+(pmEsPeriodo()?'_'+pmRango().h:'')+'.png';
-  var fin=function(){ if(btn){ btn.disabled=false; btn.textContent='Compartir imagen'; } };
+  var fin=function(){ if(btn){ btn.disabled=false; btn.textContent=txtBtn; } };
   pmLoadHtml2canvas().then(function(h2c){
     var prevMax=card.style.maxHeight, prevOv=card.style.overflow;
     card.style.maxHeight='none'; card.style.overflow='visible';
@@ -4784,6 +4867,15 @@ function pmShareImage(){
     });
   }).then(function(blob){
     if(!blob) throw new Error('Imagen vacía');
+    if(modo==='copiar'){
+      if(navigator.clipboard && window.ClipboardItem){
+        return navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){
+          toast('Imagen copiada. Pégala con Ctrl+V en WhatsApp Web');
+        }, function(){ pmDescargarBlob(blob,nombre); toast('No se pudo copiar; se ha descargado: '+nombre); });
+      }
+      pmDescargarBlob(blob,nombre); toast('Este navegador no permite copiar imágenes; se ha descargado: '+nombre); return;
+    }
+    if(modo==='descargar'){ pmDescargarBlob(blob,nombre); toast('Imagen descargada: '+nombre); return; }
     var file=null; try{ file=new File([blob],nombre,{type:'image/png'}); }catch(e){}
     if(file && navigator.canShare && navigator.canShare({files:[file]})){
       return navigator.share({files:[file], title:'Servap Turístics'}).catch(function(e){ if(e && e.name!=='AbortError') throw e; });
@@ -4793,9 +4885,13 @@ function pmShareImage(){
     toast('Imagen descargada: '+nombre);
   }).catch(function(e){ console.error('pmShareImage',e); toast('No se pudo crear la imagen'); }).then(fin);
 }
+function pmDescargarBlob(blob,nombre){
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nombre;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
 // Solo se redibuja si cambia el ancho (al abrir el teclado del móvil cambia el alto y no debe perderse lo que se escribe)
 var _pmLastW=window.innerWidth;
-window.addEventListener('resize',function(){ if(window.innerWidth===_pmLastW) return; _pmLastW=window.innerWidth; if(document.getElementById('plan-mobile') && window.innerWidth<=768) renderPlanMobile(); });
+window.addEventListener('resize',function(){ if(window.innerWidth===_pmLastW) return; _pmLastW=window.innerWidth; if(document.getElementById('plan-mobile') && window.innerWidth<=768) renderPlanMobile(); else if(planMob.sheet) pmPintarHoja(); });
 
 //=== INIT ===================================================================
 (function(){
