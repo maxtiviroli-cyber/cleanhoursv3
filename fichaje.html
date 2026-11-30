@@ -703,10 +703,11 @@ function pintarHoras() {
     return '<div class="dia"><div class="dia-cab"><span>' + h(fmtDia(f)) + '</span><span>' + fmtHM(tot) + '</span></div>' +
       ts.map(function (t) {
         var e = EST[t.estado] || ['gris', t.estado];
-        return '<div class="tramo' + (t.estado === 'anulado' ? ' anulado' : '') + '"><div class="l1"><span class="hor">' + fmtHora(Date.parse(t.entrada_ts)) + ' – ' +
-          (t.salida_ts ? fmtHora(Date.parse(t.salida_ts)) : '…') + '</span><span class="hrs">' + (t.estado === 'en_curso' ? '' : fmtHM(t.horas)) + '</span></div>' +
+        var horario = !t.entrada_ts ? 'Horas apuntadas' : fmtHora(Date.parse(t.entrada_ts)) + ' – ' + (t.salida_ts ? fmtHora(Date.parse(t.salida_ts)) : '…');
+        return '<div class="tramo' + (t.estado === 'anulado' ? ' anulado' : '') + '"><div class="l1"><span class="hor"' + (!t.entrada_ts ? ' style="font-family:var(--sans);font-size:18px"' : '') + '>' + horario +
+          '</span><span class="hrs">' + (t.estado === 'en_curso' ? '' : fmtHM(t.horas)) + '</span></div>' +
           '<div class="lug">' + t.lugares.map(h).join(' · ') + '</div>' +
-          '<div class="bds"><span class="bd ' + e[0] + '">' + e[1] + '</span>' + (t.corregido ? '<span class="bd nar">Corregido por la oficina</span>' : '') + '</div>' +
+          '<div class="bds"><span class="bd ' + e[0] + '">' + e[1] + '</span>' + (t.corregido ? '<span class="bd nar">Corregido por la oficina</span>' : '') + (t.oficina ? '<span class="bd azul">Añadido por la oficina</span>' : '') + '</div>' +
           (t.nota && t.nota_leida ? '<div class="nl">📝 ' + h(t.nota) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
   }).join('');

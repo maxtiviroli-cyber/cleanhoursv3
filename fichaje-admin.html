@@ -248,6 +248,7 @@ table.ctl-t .m{font-family:var(--mono);white-space:nowrap}
         <p class="ayuda" style="margin:0">Cada persona entra en el móvil con su usuario y un PIN. Si cambias el PIN, su móvil le pedirá el nuevo.</p>
         <button class="btn pri der" id="btn-nueva-pers">+ Nueva persona</button>
       </div>
+      <div id="ch-sinenlazar"></div>
       <div class="tabla-wrap" id="tabla-personal"></div>
     </section>
 
@@ -284,7 +285,7 @@ table.ctl-t .m{font-family:var(--mono);white-space:nowrap}
         <div><label>&nbsp;</label><div class="seg" id="c-rapido"><button data-r="sem">Esta semana</button><button data-r="sem-1">Semana pasada</button><button data-r="mes">Este mes</button><button data-r="mes-1">Mes pasado</button></div></div>
         <div><button class="btn" id="c-act">Actualizar</button></div>
       </div>
-      <p class="ayuda">Compara el horario previsto con lo fichado, solo para las personas con «Controlar horario» (se marca en Personal). Margen: 10 minutos. Solo lo ve la oficina.</p>
+      <p class="ayuda">Compara el horario previsto con lo fichado, solo para las personas con «Controlar horario» (se marca en Personal). Margen: 10 minutos. Incluye las horas apuntadas a mano en CleanHours (marcadas «CH»). Solo lo ve la oficina.</p>
       <div id="c-cuerpo"></div>
     </section>
   </main>
@@ -797,8 +798,9 @@ function pintarPersonal() {
   $('tabla-personal').innerHTML = '<table class="term lista" style="min-width:720px"><thead><tr><th>Nombre</th><th>Usuario</th><th>Perfil</th><th>Lugar habitual</th><th>PIN</th><th>Estado</th><th></th></tr></thead><tbody>' +
     EST.personal.map(function (p) {
       var lug = p.lugar_habitual_id ? lugarPorId(p.lugar_habitual_id) : null;
-      var enCH = !CH.cargado || CH.workers.indexOf(p.nombre) >= 0;
-      return '<tr><td class="c-pers">' + h(p.nombre) + (enCH ? '' : ' <span class="bd amar" title="Este nombre no está en la lista de trabajadores de Gestión">no está en CleanHours</span>') + '</td>' +
+      var nch = p.nombre_cleanhours || p.nombre, enCH = !CH.cargado || CH.workers.indexOf(nch) >= 0;
+      return '<tr><td class="c-pers">' + h(p.nombre) + (p.nombre_cleanhours ? '<div style="font-size:12px;color:var(--sub)">En CleanHours: ' + h(p.nombre_cleanhours) + '</div>' : '') +
+        (enCH ? '' : ' <span class="bd amar" title="Este nombre no está en la lista de trabajadores de Gestión">no está en CleanHours</span>') + '</td>' +
         '<td style="font-family:var(--mono);color:var(--mauve)">' + h(p.usuario || '—') + (p.oficina ? ' <span class="bd gris" title="Ve el botón Inicio en la app de fichaje">oficina</span>' : '') +
         (p.indica_disponibilidad ? ' <span class="bd azul" title="Indica su disponibilidad en el móvil">disp.</span>' : '') +
         (p.controla_horario ? ' <span class="bd naranja" title="Se compara su horario con lo fichado">control</span>' : '') + '</td>' +
@@ -807,6 +809,17 @@ function pintarPersonal() {
         '<td>' + (!p.activo ? '<span class="bd gris">desactivada</span>' : p.bloqueado ? '<span class="bd rojo" title="5 PIN incorrectos: espera 15 min o asigna un PIN nuevo">bloqueada</span>' : '<span class="bd verde">activa</span>') + '</td>' +
         '<td class="acc"><button class="btn peq" data-pers="' + h(p.id) + '">Editar</button></td></tr>';
     }).join('') + '</tbody></table>';
+  pintarSinEnlazar();
+}
+function pintarSinEnlazar() {
+  adm('fichaje_admin_nombres_cleanhours').then(function (l) {
+    var sin = (l || []).filter(function (x) { return !x.personal_id; });
+    $('ch-sinenlazar').innerHTML = !sin.length ? '' :
+      '<div class="nota-aviso" style="background:rgba(249,226,175,.08);border:1px solid rgba(249,226,175,.35);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px;line-height:1.55">' +
+      '<b style="color:var(--yellow)">Nombres de CleanHours sin enlazar</b> (últimos 12 meses): ' +
+      sin.map(function (x) { return '<span class="bd gris">' + h(x.nombre) + ' · ' + x.registros + '</span>'; }).join(' ') +
+      '<br><span style="color:var(--sub)">Sus horas apuntadas a mano no se ven en ningún móvil. Si alguno es una persona de esta lista con otro nombre, pulsa «Editar» y elígelo en «Nombre en CleanHours».</span></div>';
+  }, function () { $('ch-sinenlazar').innerHTML = ''; });
 }
 $('btn-nueva-pers').onclick = function () { abrirPersona(null); };
 $('tabla-personal').addEventListener('click', function (ev) {
@@ -834,6 +847,10 @@ function abrirPersona(p) {
     '<label class="campo" for="pe-usu">Usuario (para entrar en el móvil)</label>' +
     '<input class="inp" id="pe-usu" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" style="font-family:var(--mono)" value="' + h(p ? p.usuario || '' : '') + '" placeholder="mjimenez">' +
     '<p class="nota">Minúsculas, números, punto o guion (3 a 30). Se propone solo a partir del nombre; puedes cambiarlo.</p>' +
+    '<label class="campo" for="pe-ch">Nombre en CleanHours</label>' +
+    '<input class="inp" id="pe-ch" list="dl-workers-ch" maxlength="80" autocomplete="off" value="' + h(p && p.nombre_cleanhours || '') + '" placeholder="' + h(p ? p.nombre : 'Igual que el nombre') + '">' +
+    '<datalist id="dl-workers-ch">' + CH.workers.map(function (w) { return '<option value="' + h(w) + '">'; }).join('') + '</datalist>' +
+    '<p class="nota">Déjalo vacío si en CleanHours se llama igual. Las horas que apuntes a mano en CleanHours con este nombre las verá en su «Mis horas».</p>' +
     '<label class="campo" for="pe-perfil">Perfil</label><select class="inp" id="pe-perfil">' +
     Object.keys(PERFILES).map(function (k) { return '<option value="' + k + '"' + ((p ? p.perfil : 'parcial_piso') === k ? ' selected' : '') + '>' + PERFILES[k] + '</option>'; }).join('') + '</select>' +
     '<label class="campo" for="pe-lug">Lugar habitual</label><select class="inp" id="pe-lug">' + opcionesLugares(p ? p.lugar_habitual_id : null) + '</select>' +
@@ -881,7 +898,11 @@ function abrirPersona(p) {
       p_pin: pin || null, p_activo: $('pe-act').checked, p_usuario: usu || null, p_oficina: $('pe-ofi').checked
     }).then(function (r) {
       usuFinal = (r && r.usuario) || usu;
-      return adm('fichaje_admin_opciones_persona', { p_id: r.id, p_indica_disponibilidad: $('pe-disp').checked, p_controla_horario: $('pe-ctl').checked });
+      var idP = r.id, nch = $('pe-ch').value.trim();
+      return adm('fichaje_admin_opciones_persona', { p_id: idP, p_indica_disponibilidad: $('pe-disp').checked, p_controla_horario: $('pe-ctl').checked }).then(function () {
+        if ((p && (p.nombre_cleanhours || '')) === nch) return;
+        return adm('fichaje_admin_nombre_cleanhours', { p_id: idP, p_nombre: nch || null });
+      });
     }).then(function () {
       return cargarEstructura();
     }).then(function () {
@@ -1106,22 +1127,34 @@ function minLocal(fecha, txt) {   // 'YYYY-MM-DDTHH:MM' → minutos desde las 00
   var dd = Math.round((Date.parse(txt.slice(0, 10) + 'T00:00:00Z') - Date.parse(fecha + 'T00:00:00Z')) / 86400000);
   return dd * 1440 + minDe(txt.slice(11, 16));
 }
-function compararDia(fecha, turno, fichs, hoy, ahoraMin) {
+function compararDia(fecha, turno, fichs, hoy, ahoraMin, chs) {
   // ahoraMin: minutos de «ahora» desde las 00:00 de «fecha» (Infinity si es un día pasado)
+  // chs: horas apuntadas a mano en CleanHours ese día (con o sin hora de inicio y fin)
+  chs = chs || [];
   var P = tramosTurno(turno).map(function (x) { return { a: minDe(x[0]), b: minDe(x[1]) }; });
   var Fm = fichs.map(function (f) { return { e: minLocal(fecha, f.entrada), s: minLocal(fecha, f.salida), usado: false }; });
-  var inc = [], prev = 0, fich = 0;
+  var inc = [], prev = 0, fich = 0, chSinHora = 0;
   P.forEach(function (p) { if (p.b <= ahoraMin) prev += p.b - p.a; else if (p.a < ahoraMin) prev += ahoraMin - p.a; });
   Fm.forEach(function (f) { var s = f.s != null ? f.s : (fecha === hoy ? Math.min(ahoraMin, 2880) : null); if (s != null) fich += Math.max(0, s - f.e); });
+  chs.forEach(function (c) {
+    fich += Math.round(parseFloat(c.horas || 0) * 60);
+    if (!c.inicio || !c.fin) { chSinHora += parseFloat(c.horas || 0); return; }
+    var e = minDe(c.inicio), s = minDe(c.fin); if (s <= e) s += 1440;
+    var dup = Fm.some(function (f) { return !f.ch && Math.min(s, f.s != null ? f.s : e + 1) - Math.max(e, f.e) > 0; });
+    if (dup) inc.push({ t: 'duplicado', txt: 'Posible duplicado: CleanHours ' + hora(e) + '–' + hora(s) + ' coincide con un fichaje' });
+    Fm.push({ e: e, s: s, usado: dup, ch: true, dup: dup });
+  });
+  if (chSinHora) inc.push({ t: 'ch', txt: 'CleanHours: ' + durH(chSinHora * 60) + ' apuntadas sin hora' });
   P.forEach(function (p) {
     var mejor = null, solape = 0;
     Fm.forEach(function (f) {
+      if (f.dup) return;   // el duplicado de CleanHours no compite con el fichaje real
       var s = f.s != null ? f.s : (fecha === hoy ? ahoraMin : f.e + 1);
       var o = Math.min(p.b, s) - Math.max(p.a, f.e);
       if (o > solape || (!mejor && o >= 0 && Math.abs(f.e - p.a) <= 120)) { solape = Math.max(o, 0); mejor = f; }
     });
     if (!mejor) {
-      if (p.a + MARGEN_MIN <= ahoraMin) inc.push({ t: Fm.length ? 'falta_tramo' : 'falta', txt: (Fm.length ? 'Tramo sin fichar ' : 'No fichó ') + hora(p.a) + '–' + hora(p.b) });
+      if (p.a + MARGEN_MIN <= ahoraMin && !chSinHora) inc.push({ t: Fm.length ? 'falta_tramo' : 'falta', txt: (Fm.length ? 'Tramo sin fichar ' : 'No fichó ') + hora(p.a) + '–' + hora(p.b) });
       return;
     }
     mejor.usado = true;
@@ -1131,7 +1164,7 @@ function compararDia(fecha, turno, fichs, hoy, ahoraMin) {
   });
   Fm.forEach(function (f) {
     if (f.usado) return;
-    inc.push({ t: 'fuera', txt: (P.length ? 'Fichó fuera de horario ' : 'Fichó sin turno ') + hora(f.e) + '–' + (f.s != null ? hora(f.s) : '…') });
+    inc.push({ t: 'fuera', txt: (f.ch ? (P.length ? 'Apuntado en CleanHours fuera de horario ' : 'Apuntado en CleanHours sin turno ') : (P.length ? 'Fichó fuera de horario ' : 'Fichó sin turno ')) + hora(f.e) + '–' + (f.s != null ? hora(f.s) : '…') });
   });
   return { prev: prev, fich: fich, inc: inc };
 }
@@ -1168,15 +1201,17 @@ function pintarControl(r) {
     fechas.forEach(function (f) {
       var t = r.turnos.filter(function (x) { return x.personal_id === p.id && x.fecha === f; })[0];
       var fs = r.fichajes.filter(function (x) { return x.personal_id === p.id && x.fecha === f; });
-      if (!tramosTurno(t).length && !fs.length) return;
-      var c = compararDia(f, t, fs, hoy, f < hoy ? Infinity : ahoraMinHoy);
+      var chs = (r.cleanhours || []).filter(function (x) { return x.personal_id === p.id && x.fecha === f; });
+      if (!tramosTurno(t).length && !fs.length && !chs.length) return;
+      var c = compararDia(f, t, fs, hoy, f < hoy ? Infinity : ahoraMinHoy, chs);
       k.prev += c.prev; k.fich += c.fich;
       c.inc.forEach(function (i) { if (i.t === 'tarde') k.tarde++; else if (i.t === 'antes') k.antes++; else if (i.t === 'falta' || i.t === 'falta_tramo') k.falta++; else if (i.t === 'fuera') k.fuera++; });
       var dif = c.fich - c.prev, i0 = (new Date(f + 'T12:00:00Z').getUTCDay() + 6) % 7;
       filas += '<tr><td class="m">' + DSEM[i0] + ' ' + f.slice(8, 10) + '/' + f.slice(5, 7) + '</td><td class="m">' + (turnoTxt(t) || (t ? NOM_TIPO[t.tipo] : '—')) + '</td>' +
-        '<td class="m">' + (fs.map(function (x) { return x.entrada.slice(11) + '–' + (x.salida ? x.salida.slice(11) : '…'); }).join(' · ') || '—') + '</td>' +
+        '<td class="m">' + (fs.map(function (x) { return x.entrada.slice(11) + '–' + (x.salida ? x.salida.slice(11) : '…'); }).concat(chs.map(function (x) {
+          return (x.inicio && x.fin ? x.inicio + '–' + x.fin : durH(parseFloat(x.horas) * 60)) + ' <span class="bd gris" title="Apuntado a mano en CleanHours">CH</span>'; })).join(' · ') || '—') + '</td>' +
         '<td class="m" style="color:' + (Math.abs(dif) <= MARGEN_MIN ? 'var(--sub)' : dif < 0 ? 'var(--red)' : 'var(--green)') + '">' + (dif > 0 ? '+' : '') + durH(dif) + '</td>' +
-        '<td>' + (c.inc.length ? c.inc.map(function (i) { return '<span class="bd ' + ({ tarde: 'amar', antes: 'naranja', falta: 'rojo', falta_tramo: 'rojo', fuera: 'azul', sin_salida: 'rojo' }[i.t]) + '">' + h(i.txt) + '</span>'; }).join(' ') : '<span class="bd verde">Correcto</span>') + '</td></tr>';
+        '<td>' + (c.inc.length ? c.inc.map(function (i) { return '<span class="bd ' + ({ tarde: 'amar', antes: 'naranja', falta: 'rojo', falta_tramo: 'rojo', fuera: 'azul', sin_salida: 'rojo', duplicado: 'rojo', ch: 'gris' }[i.t]) + '">' + h(i.txt) + '</span>'; }).join(' ') : '<span class="bd verde">Correcto</span>') + '</td></tr>';
     });
     var dif = k.fich - k.prev;
     return '<div class="ctl"><div class="ctl-cab"><span class="nom">' + h(p.nombre) + '</span><div class="ctl-k">' +
