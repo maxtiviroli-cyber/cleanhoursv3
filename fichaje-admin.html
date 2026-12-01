@@ -185,6 +185,13 @@ table.ctl-t{width:100%;border-collapse:collapse;font-size:13px}
 table.ctl-t td,table.ctl-t th{padding:7px 12px;border-top:1px solid var(--s0);text-align:left;vertical-align:top}
 table.ctl-t th{color:var(--muted);font-weight:500;font-size:12px}
 table.ctl-t .m{font-family:var(--mono);white-space:nowrap}
+.rep-fila{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--s0)}
+.rep-fila .n{flex:1;min-width:0;font-weight:600}
+.rep-fila .rep-hor{font-family:var(--mono);font-size:13px;color:var(--mauve);min-width:104px;text-align:right}
+.rep-fila .inp{width:88px;flex:0 0 auto}
+.rep-fila .mv{width:34px;height:34px;padding:0;border-radius:8px;border:1px solid var(--s1);background:var(--base);color:var(--sub);flex:0 0 auto}
+.rep-fila .mv:disabled{opacity:.3}
+.rep-fila .ch{font-size:11px;color:var(--muted);display:block;font-weight:400}
 </style>
 </head>
 <body>
@@ -359,6 +366,9 @@ function accToken() { try { return localStorage.getItem('servap_sesion'); } catc
 function puede(n) { var v = PERFIL && PERFIL.permisos ? (PERFIL.permisos.personal || 'no') : 'no'; return (ACC_RANGO[v] || 0) >= ACC_RANGO[n]; }
 try { sessionStorage.removeItem('fa_cred'); } catch (e) {}   // forma antigua (guardaba la contraseña)
 var ERRORES = {
+  reparto_excede: 'El reparto suma más horas de las que dura el tramo.',
+  no_validado: 'Este tramo todavía no está validado.',
+  lugar_no_encontrado: 'Uno de los pisos ya no existe.',
   admin_no_autorizado: 'Usuario o contraseña incorrectos, o sin permiso.',
   credenciales: 'Usuario o contraseña incorrectos.',
   sesion_invalida: 'La sesión ha caducado. Vuelve a entrar.',
@@ -618,20 +628,42 @@ function filaTramo(t) {
       : '<span style="color:var(--yellow)">sin leer</span>') + '</div>';
   var lug = (t.lugares || []).map(function (l) {
     return '<span class="lug">' + h(l.nombre) + ' ' + badgeZona(l) +
-      (varios && l.horas_asignadas != null ? ' <span style="color:var(--yellow)">' + fmtH(l.horas_asignadas) + '</span>' : '') + '</span>';
+      (varios && l.horas_asignadas != null ? ' <span style="color:var(--yellow)">' + fmtH(l.horas_asignadas) + '</span>' : '') +
+      (t.estado === 'validado' ? ' ' + chCambiado(l) : '') + '</span>';
   }).join('');
   var acc = '';
   if (t.estado === 'cerrado') acc = '<button class="btn peq verde" data-acc="validar" data-id="' + h(t.id) + '">Validar</button>';
   if (t.estado === 'pendiente_reparto') acc = '<button class="btn peq pri" data-acc="repartir" data-id="' + h(t.id) + '">Repartir</button>';
   if (t.estado === 'abierto' || t.estado === 'cerrado' || t.estado === 'pendiente_reparto')
     acc += '<button class="btn peq" data-acc="corregir" data-id="' + h(t.id) + '">Corregir</button>';
-  if (t.estado === 'validado') acc = '<span class="bd verde" title="' + h('Validado por ' + (t.validado_por || '')) + '">en CleanHours</span>';
+  if (t.estado === 'validado') acc = '<span class="bd verde" title="' + h('Validado por ' + (t.validado_por || '')) + '">en CleanHours</span>' +
+    ' <button class="btn peq" data-acc="corregir-val" data-id="' + h(t.id) + '" title="Cambiar horas o reparto; CleanHours se actualiza solo">Corregir</button>';
   acc += ' <button class="btn peq" data-acc="nota" data-id="' + h(t.id) + '" title="Nota para la trabajadora">' + (t.nota ? 'Editar nota' : 'Nota') + '</button>';
   acc += ' <a class="btn peq" href="' + mapa(t.entrada_lat, t.entrada_lng) + '" target="_blank" rel="noopener" title="Ver en el mapa dónde fichó la entrada">Mapa</a>';
   return '<tr><td class="c-fecha">' + fmtFecha(t.fecha) + '</td><td class="c-pers">' + h(t.personal) + '</td>' +
     '<td class="c-hora">' + fmtHora(t.entrada_ts) + '</td><td class="c-hora">' + (t.salida_ts ? fmtHora(t.salida_ts) : '<span style="color:var(--blue)">en curso</span>') + '</td>' +
     '<td class="c-h">' + (t.horas != null ? fmtH(t.horas) : '—') + '</td>' +
     '<td>' + lug + marcas + '</td><td><span class="bd ' + est[0] + '">' + est[1] + '</span></td><td class="acc">' + acc + '</td></tr>';
+}
+function horarioPiezas(entIso, salIso, horas) {
+  var e = Date.parse(entIso), sa = Date.parse(salIso), dur = (sa - e) / 3600000;
+  var tot = horas.reduce(function (a, b) { return a + (b > 0 ? b : 0); }, 0);
+  var ult = -1; horas.forEach(function (x, i) { if (x > 0) ult = i; });
+  var t = Math.floor(e / 60000) * 60000;
+  return horas.map(function (x, i) {
+    if (!(x > 0)) return null;
+    var ini = t, fin = (i === ult && Math.abs(tot - dur) <= 0.05) ? Math.floor(sa / 60000) * 60000 : t + Math.round(x * 60) * 60000;
+    t = fin;
+    return fmtHora(new Date(ini).toISOString()) + '–' + fmtHora(new Date(fin).toISOString());
+  });
+}
+function chCambiado(l) {   // ¿se cambió a mano en CleanHours?
+  if (!l.registro_id) return '';
+  if (!l.ch) return '<span class="bd rojo" title="El registro de CleanHours de este piso ya no existe">borrado en CleanHours</span>';
+  var hh = num(l.horas_asignadas), dif = Math.abs(num(l.ch.hrs) - hh) > 0.009 || (l.ch.admin_hrs != null && Math.abs(num(l.ch.admin_hrs) - hh) > 0.009);
+  if (!dif) return '';
+  return '<span class="bd naranja" title="' + h('En CleanHours: ' + (l.ch.inicio || '') + '–' + (l.ch.fin || '') + ' · trab. ' + fmtH(l.ch.hrs) +
+    (l.ch.admin_hrs != null ? ' · admin ' + fmtH(l.ch.admin_hrs) : '') + '. Pulsa «Corregir» para dejarlo todo igual.') + '">cambiado en CleanHours</span>';
 }
 function tramoPorId(id) { return TRAMOS.concat(ABIERTOS).filter(function (t) { return t.id === id; })[0]; }
 
@@ -642,6 +674,7 @@ document.getElementById('p-tramos').addEventListener('click', function (ev) {
   if (a === 'validar') validarUno(t);
   else if (a === 'repartir') abrirReparto(t);
   else if (a === 'corregir') abrirCorreccion(t);
+  else if (a === 'corregir-val') abrirCorreccionValidada(t);
   else if (a === 'nota') abrirNota(t);
 });
 
@@ -708,10 +741,12 @@ function abrirReparto(t) {
   });
   abrirModal('<h2>Repartir horas</h2><p class="sub">' + h(t.personal) + ' · ' + fmtFecha(t.fecha) + ' · ' +
     fmtHora(t.entrada_ts) + '–' + fmtHora(t.salida_ts) + ' · <b>' + fmtH(total) + '</b><br>Indica cuántas horas corresponden a cada piso.</p>' +
-    t.lugares.map(function (l, i) {
-      return '<div class="reparto-fila"><span class="n">' + h(l.nombre) + ' ' + badgeZona(l) + '</span>' +
-        '<input class="inp rep-h" type="number" min="0" step="0.25" inputmode="decimal" value="' + inicial[i] + '" data-lugar="' + h(l.lugar_id) + '"> h</div>';
-    }).join('') +
+    '<div id="rep-lista">' + t.lugares.map(function (l, i) {
+      return '<div class="rep-fila"><span class="n">' + h(l.nombre) + ' ' + badgeZona(l) + '</span>' +
+        '<button class="mv" data-mv="-1" title="Subir">↑</button><button class="mv" data-mv="1" title="Bajar">↓</button>' +
+        '<span class="rep-hor"></span><input class="inp rep-h" type="number" min="0" step="0.25" inputmode="decimal" value="' + inicial[i] + '" data-lugar="' + h(l.lugar_id) + '"> h</div>';
+    }).join('') + '</div>' +
+    '<p class="nota">El horario de cada piso se calcula seguido desde la entrada, en este orden. Usa ↑ ↓ si empezó por otro piso.</p>' +
     '<button class="btn peq" id="rep-igual" style="margin-top:10px">Repartir a partes iguales</button>' +
     '<div class="suma" id="rep-suma"></div>' +
     '<p class="nota">Se creará un registro en CleanHours por cada piso con horas (pendiente de revisión).</p>' +
@@ -719,12 +754,24 @@ function abrirReparto(t) {
   function suma() {
     var s = 0; document.querySelectorAll('.rep-h').forEach(function (x) { s += num(x.value); });
     s = r2(s);
+    var hs = [].map.call(document.querySelectorAll('.rep-h'), function (x) { return num(x.value); }), hor = horarioPiezas(t.entrada_ts, t.salida_ts, hs);
+    document.querySelectorAll('#rep-lista .rep-fila').forEach(function (f, i) {
+      f.querySelector('.rep-hor').textContent = hor[i] || '—';
+      f.querySelector('[data-mv="-1"]').disabled = i === 0; f.querySelector('[data-mv="1"]').disabled = i === hs.length - 1;
+    });
     var ok = Math.abs(s - total) < 0.005;
     $('rep-suma').innerHTML = 'Asignado <b style="color:' + (ok ? 'var(--green)' : 'var(--red)') + '">' + fmtH(s) + '</b> de ' + fmtH(total) +
       (ok ? '' : ' <span class="bd rojo">no coincide</span>');
     return s;
   }
   document.querySelectorAll('.rep-h').forEach(function (x) { x.addEventListener('input', suma); });
+  $('rep-lista').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-mv]'); if (!b) return;
+    var f = b.closest('.rep-fila'), d = +b.getAttribute('data-mv');
+    if (d < 0 && f.previousElementSibling) f.parentNode.insertBefore(f, f.previousElementSibling);
+    if (d > 0 && f.nextElementSibling) f.parentNode.insertBefore(f.nextElementSibling, f);
+    suma();
+  });
   suma();
   $('rep-igual').onclick = function () {
     var ins = document.querySelectorAll('.rep-h');
@@ -785,6 +832,80 @@ function abrirCorreccion(t) {
       if (!ok) return abrirCorreccion(t);
       abrirCorreccion(t); $('co-mot').value = mot; enviar(true);
     });
+  };
+}
+
+/* ---------- Corregir un tramo ya validado (actualiza CleanHours) ---------- */
+function abrirCorreccionValidada(t) {
+  var filas = (t.lugares || []).map(function (l) { return { id: l.lugar_id, nombre: l.nombre, horas: num(l.horas_asignadas), ch: l.ch }; });
+  var lugares = lugaresPlano();
+  abrirModal('<h2>Corregir tramo validado</h2><p class="sub">' + h(t.personal) + ' · ' + fmtFecha(t.fecha) +
+    '<br>Los registros de este tramo en CleanHours se actualizan solos. Queda guardado quién lo corrigió y por qué.</p>' +
+    '<div class="fila2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="campo" for="cv-ent">Entrada</label><input class="inp" type="datetime-local" id="cv-ent" value="' + aInput(t.entrada_ts) + '"></div>' +
+    '<div><label class="campo" for="cv-sal">Salida</label><input class="inp" type="datetime-local" id="cv-sal" value="' + aInput(t.salida_ts) + '"></div></div>' +
+    '<label class="campo">Pisos y horas (en orden)</label><div id="cv-lista"></div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px"><select class="inp" id="cv-nuevo" style="flex:1"><option value="">+ Añadir otro piso…</option>' +
+    lugares.map(function (l) { return '<option value="' + h(l.id) + '">' + h(l.sector + ' · ' + l.nombre) + '</option>'; }).join('') + '</select>' +
+    '<button class="btn peq" id="cv-igual">Repartir a partes iguales</button></div>' +
+    '<div class="suma" id="cv-suma"></div>' +
+    '<label class="campo" for="cv-mot">Motivo (obligatorio)</label><input class="inp" id="cv-mot" maxlength="300" placeholder="Horas reales confirmadas con la trabajadora">' +
+    '<div class="pie"><button class="btn" id="cv-can">Cancelar</button><button class="btn pri" id="cv-ok">Guardar y actualizar CleanHours</button></div>');
+  function dur() { var e = deInput($('cv-ent').value), s = deInput($('cv-sal').value); return e && s ? r2((Date.parse(s) - Date.parse(e)) / 3600000) : 0; }
+  function pintar() {
+    var e = deInput($('cv-ent').value), s = deInput($('cv-sal').value);
+    var hor = e && s ? horarioPiezas(e, s, filas.map(function (f) { return f.horas; })) : [];
+    $('cv-lista').innerHTML = filas.map(function (f, i) {
+      var ch = f.ch ? '<span class="ch">Ahora en CleanHours: ' + h((f.ch.inicio || '') + '–' + (f.ch.fin || '')) + ' · trab. ' + fmtH(f.ch.hrs) + (f.ch.admin_hrs != null ? ' · admin ' + fmtH(f.ch.admin_hrs) : '') + '</span>' : '';
+      return '<div class="rep-fila"><span class="n">' + h(f.nombre) + ch + '</span>' +
+        '<button class="mv" data-mv="-1" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' title="Subir">↑</button>' +
+        '<button class="mv" data-mv="1" data-i="' + i + '"' + (i === filas.length - 1 ? ' disabled' : '') + ' title="Bajar">↓</button>' +
+        '<span class="rep-hor">' + (hor[i] || '—') + '</span>' +
+        '<input class="inp cv-h" type="number" min="0" step="0.25" inputmode="decimal" value="' + f.horas + '" data-i="' + i + '"> h' +
+        '<button class="mv" data-quitar="' + i + '" title="Quitar este piso">×</button></div>';
+    }).join('') || '<div class="vacio">Añade al menos un piso.</div>';
+    suma();
+  }
+  function suma() {
+    var s = r2(filas.reduce(function (a, f) { return a + f.horas; }, 0)), d = dur(), ok = Math.abs(s - d) < 0.005;
+    $('cv-suma').innerHTML = 'Asignado <b style="color:' + (ok ? 'var(--green)' : s > d + 0.05 ? 'var(--red)' : 'var(--yellow)') + '">' + fmtH(s) + '</b> de ' + fmtH(d) +
+      (s > d + 0.05 ? ' <span class="bd rojo">más que el tramo</span>' : ok ? '' : ' <span class="bd amar">queda tiempo sin asignar</span>');
+    var e = deInput($('cv-ent').value), sa = deInput($('cv-sal').value);
+    if (e && sa) { var hor = horarioPiezas(e, sa, filas.map(function (f) { return f.horas; })); document.querySelectorAll('#cv-lista .rep-hor').forEach(function (x, i) { x.textContent = hor[i] || '—'; }); }
+  }
+  $('cv-lista').addEventListener('input', function (ev) { var x = ev.target.closest('.cv-h'); if (!x) return; filas[+x.getAttribute('data-i')].horas = num(x.value); suma(); });
+  $('cv-lista').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-mv]'), q = ev.target.closest('[data-quitar]');
+    if (b) { var i = +b.getAttribute('data-i'), j = i + +b.getAttribute('data-mv'); var tmp = filas[i]; filas[i] = filas[j]; filas[j] = tmp; pintar(); }
+    if (q) { filas.splice(+q.getAttribute('data-quitar'), 1); pintar(); }
+  });
+  $('cv-nuevo').onchange = function () {
+    var id = this.value; this.value = ''; if (!id) return;
+    if (filas.some(function (f) { return f.id === id; })) return toast('Ese piso ya está en la lista.', true);
+    var l = lugares.filter(function (x) { return x.id === id; })[0];
+    filas.push({ id: id, nombre: l.nombre, horas: 0, ch: null }); pintar();
+  };
+  $('cv-igual').onclick = function () {
+    var d = dur(), n = filas.length; if (!n) return;
+    var base = Math.floor(d / n * 100) / 100;
+    filas.forEach(function (f, i) { f.horas = i === n - 1 ? r2(d - base * (n - 1)) : base; }); pintar();
+  };
+  ['cv-ent', 'cv-sal'].forEach(function (k) { $(k).addEventListener('change', pintar); });
+  pintar();
+  $('cv-can').onclick = cerrarModal;
+  $('cv-ok').onclick = function () {
+    var mot = $('cv-mot').value.trim(), ent = deInput($('cv-ent').value), sal = deInput($('cv-sal').value);
+    if (!ent || !sal) return toast('Pon la entrada y la salida.', true);
+    if (Date.parse(sal) <= Date.parse(ent)) return toast('La salida debe ser posterior a la entrada.', true);
+    if (!filas.length || !filas.some(function (f) { return f.horas > 0; })) return toast('Asigna horas al menos a un piso.', true);
+    var s = filas.reduce(function (a, f) { return a + f.horas; }, 0);
+    if (s > dur() + 0.05) return toast('El reparto suma más horas de las que dura el tramo.', true);
+    if (!mot) { $('cv-mot').focus(); return toast('Escribe el motivo.', true); }
+    $('cv-ok').disabled = true;
+    adm('fichaje_admin_corregir_validado', { p_fichaje_id: t.id, p_entrada_ts: ent, p_salida_ts: sal, p_motivo: mot,
+      p_reparto: filas.map(function (f) { return { lugar_id: f.id, horas: r2(f.horas) }; }) }).then(function (r) {
+      cerrarModal(); toast('Corregido · CleanHours: ' + r.actualizados + ' actualizado(s)' + (r.creados ? ', ' + r.creados + ' nuevo(s)' : '') + (r.borrados ? ', ' + r.borrados + ' quitado(s)' : ''));
+      cargarTramos();
+    }, function (e) { $('cv-ok').disabled = false; toast(/corregir_validado|function/.test(e.codigo || '') ? 'Falta ejecutar F_corregir_validados.sql en Supabase.' : textoError(e), true); });
   };
 }
 

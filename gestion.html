@@ -1131,14 +1131,14 @@ tbody tr:hover{background:#F8F9FC}
       <div id="edit-rec-hrs-pill" style="display:none;margin-bottom:12px">
         <div style="background:#EEF3FF;color:#3B5BDB;border-radius:50px;padding:8px 18px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px">&#9201; <span id="edit-rec-hrs-text"></span></div>
       </div>
-      <div style="margin-bottom:12px"><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Estado</label>
-        <select id="edit-rec-status" style="width:100%;padding:8px 10px;border:1px solid #E2E5ED;border-radius:6px;font-size:13px">
-          <option value="pending">Pendiente</option>
-          <option value="ok">Confirmado (OK)</option>
-          <option value="admin-only">Admin only</option>
-          <option value="mismatch">Conflicto</option>
-        </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;align-items:end">
+        <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px" for="edit-rec-adm">Horas admin</label>
+          <input type="text" id="edit-rec-adm" inputmode="decimal" placeholder="vacío = pendiente" oninput="calcEditRecHrs()" style="width:100%;padding:8px 10px;border:1px solid #E2E5ED;border-radius:6px;font-size:16px;font-weight:600;text-align:center"></div>
+        <button type="button" onclick="editRecAdmIgual()" style="padding:9px 10px;background:#F4F5F8;border:1px solid #E2E5ED;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">= Horas trabajadas</button>
       </div>
+      <div style="margin-bottom:12px;font-size:12px;color:#666">Estado: <span id="edit-rec-estado" style="display:inline-block;padding:3px 10px;border-radius:50px;font-weight:700"></span>
+        <div style="font-size:11px;color:#999;margin-top:4px">Se calcula solo: si las horas admin coinciden con las trabajadas → Cuadra; si no → Conflicto; sin horas admin → Pendiente.</div>
+        <input type="hidden" id="edit-rec-status"></div>
       <div style="margin-bottom:18px"><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Observaciones</label>
         <input type="text" id="edit-rec-obs" placeholder="Notas adicionales..." style="width:100%;padding:8px 10px;border:1px solid #E2E5ED;border-radius:6px;font-size:13px">
       </div>
@@ -1780,6 +1780,7 @@ function editRec(idx){
   document.getElementById('edit-rec-end').value=r.end||'';
   document.getElementById('edit-rec-obs').value=r.obs||'';
   document.getElementById('edit-rec-status').value=r.status||'pending';
+  document.getElementById('edit-rec-adm').value=(r.adminHrs!=null&&r.adminHrs!=='')?fmtHrsCorto(+r.adminHrs):'';
   // Populate worker select
   var cfg=getCfg();
   var wu=document.getElementById('edit-rec-user');
@@ -1805,7 +1806,30 @@ function editRec(idx){
   calcEditRecHrs();
   modal.style.display='flex';
 }
+function fmtHrsCorto(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){hh++;mm=0;}return hh+':'+(mm<10?'0':'')+mm;}
+function leerHorasTxt(t){ // acepta 4:30, 4h30, 4,5 o 4.5
+  t=String(t||'').trim().toLowerCase().replace(/\s|hrs?|h$/g,'');
+  if(!t) return null;
+  var m=t.match(/^(\d{1,2})[:h](\d{1,2})$/); if(m) return +m[1]+ +m[2]/60;
+  t=t.replace(',','.'); return /^\d+(\.\d+)?$/.test(t)?+t:NaN;
+}
+function editRecHrsTrab(){
+  var s=document.getElementById('edit-rec-start').value,e=document.getElementById('edit-rec-end').value;
+  if(!(s&&e)) { var r=records[+document.getElementById('edit-rec-idx').value]; return r?+r.hrs:0; }
+  var sp=s.split(':'),ep=e.split(':'); return Math.round(((+ep[0]*60+ +ep[1])-(+sp[0]*60+ +sp[1]))/60*100)/100;
+}
+function editRecEstado(){ // estado calculado a partir de horas trabajadas y horas admin
+  var orig=document.getElementById('edit-rec-status').value, adm=leerHorasTxt(document.getElementById('edit-rec-adm').value), hrs=editRecHrsTrab();
+  if(orig==='admin-only') return 'admin-only';
+  if(adm===null) return 'pending';
+  if(isNaN(adm)) return 'error';
+  return Math.abs(hrs-adm)<0.09?'ok':'mismatch';
+}
+function editRecAdmIgual(){ document.getElementById('edit-rec-adm').value=fmtHrsCorto(editRecHrsTrab()); calcEditRecHrs(); }
 function calcEditRecHrs(){
+  var est=editRecEstado(),pe=document.getElementById('edit-rec-estado');
+  var E={ok:['Cuadra','#E6F6EC','#1E8E4E'],mismatch:['Conflicto','#FDECEC','#C92A2A'],pending:['Pendiente','#FFF6DB','#B07D00'],'admin-only':['Admin only','#EEF3FF','#3B5BDB'],error:['Horas admin no válidas','#FDECEC','#C92A2A']}[est];
+  pe.textContent=E[0]; pe.style.background=E[1]; pe.style.color=E[2];
   var s=document.getElementById('edit-rec-start').value;
   var e=document.getElementById('edit-rec-end').value;
   var pill=document.getElementById('edit-rec-hrs-pill');
@@ -1831,8 +1855,9 @@ function saveEditRec(){
   var newStart=document.getElementById('edit-rec-start').value;
   var newEnd=document.getElementById('edit-rec-end').value;
   var newObs=document.getElementById('edit-rec-obs').value;
-  var newStatus=document.getElementById('edit-rec-status').value;
+  var newStatus=editRecEstado(), newAdm=leerHorasTxt(document.getElementById('edit-rec-adm').value);
   if(!newDate||!newUser) return toast('Rellena los campos obligatorios');
+  if(newStatus==='error') return toast('Horas admin no válidas. Escribe por ejemplo 4:30 o 4,5');
   var newHrs=r.hrs;
   if(newStart&&newEnd){
     var sp=newStart.split(':'),ep=newEnd.split(':');
@@ -1842,8 +1867,10 @@ function saveEditRec(){
   records[idx]=Object.assign({},r,{
     date:newDate,user:newUser,negocio:newNeg,
     start:newStart||r.start,end:newEnd||r.end,
-    hrs:newHrs,obs:newObs,status:newStatus
+    hrs:newHrs,obs:newObs,status:newStatus,
+    adminHrs:newStatus==='admin-only'?(newAdm!=null?Math.round(newAdm*100)/100:newHrs):(newAdm==null?null:Math.round(newAdm*100)/100)
   });
+  if((newStatus==='ok'||newStatus==='mismatch')&&!records[idx].admin) records[idx].admin='Admin';
   saveRec(); saveRecToSupa(records[idx]);
   logAudit('editar',r.id,oldInfo+' → '+newUser+' | '+newNeg);
   closeEditRec(); renderAudit(); setPendBadge();
