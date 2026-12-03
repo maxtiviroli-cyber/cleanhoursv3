@@ -4326,9 +4326,9 @@ function renderReservas(){
   var h='';
   data.forEach(function(r){
     var col = PLAT_COLORS[r.plataforma]||PLAT_COLORS.default;
-    var checks = [r.doc_recibido,r.roat_registrado,r.instrucciones_enviadas,r.taxa_cobrada];
-    var done = checks.filter(Boolean).length;
-    var checkColor = done===4?'#22C55E':done>0?'#F59E0B':'#E5E7EB';
+    var checks = checklistItems(r).map(function(x){return x.val;});
+    var done = checks.filter(Boolean).length, total = checks.length;
+    var checkColor = done===total?'#22C55E':done>0?'#F59E0B':'#E5E7EB';
     h+='<tr>';
     h+='<td style="color:#CBA6F7;font-weight:600;white-space:nowrap">'+r.piso+'</td>';
     h+='<td style="color:#CDD6F4">'+r.nombre_huesped+'</td>';
@@ -4344,12 +4344,69 @@ function renderReservas(){
     var roatText=r.roat_registrado?'OK':'PENDIENTE';
     h+='<td><span style="background:'+roatColor+'22;color:'+roatColor+';padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700">'+roatText+'</span></td>';
     h+='<td><div style="display:flex;align-items:center;gap:6px;cursor:pointer" onclick="openChecklist('+r.id+')">';
-    h+='<div style="width:28px;height:28px;border-radius:50%;background:'+checkColor+'22;border:2px solid '+checkColor+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:'+checkColor+'">'+done+'/4</div>';
+    h+='<div style="width:28px;height:28px;border-radius:50%;background:'+checkColor+'22;border:2px solid '+checkColor+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:'+checkColor+'">'+done+'/'+total+'</div>';
     h+='</div></td>';
     h+='<td><button onclick="editReserva('+r.id+')" style="padding:3px 8px;font-size:10px;background:#F4F5F8;border:1px solid #E2E5ED;border-radius:4px;cursor:pointer;font-family:inherit">Ed</button></td>';
     h+='</tr>';
   });
   tb.innerHTML=h;
+}
+
+//=== LIMPIEZA CONFIRMADA ====================================================
+var LIMP_DOC_PISOS=['MADRIU 45','DOLSA 3','MORERA 5C','SAPPORO 20','CHAMOIS 47'];   // documentos y ROAT
+var LIMP_INSTR_PISOS=['MADRIU 45','DOLSA 3','MORERA 5C','SAPPORO 20'];             // instrucciones de acceso
+function limpPisoNorm(p){return String(p||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();}
+function limpIniciales(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean); if(!w.length)return '?'; return (w.length===1?w[0].slice(0,2):w[0][0]+w[1][0]).toUpperCase();}
+function limpFechaHora(iso){var d=new Date(iso); if(isNaN(d))return ''; var z=function(n){return (n<10?'0':'')+n;}; return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes());}
+function checklistItems(r){
+  var n=limpPisoNorm(r.piso), doc=LIMP_DOC_PISOS.indexOf(n)>=0, ins=LIMP_INSTR_PISOS.indexOf(n)>=0;
+  var it=[{key:'limpieza_ok',label:'Limpieza del piso confirmada',desc:r.limpieza_ok?'Marcada por '+(r.limpieza_por||'?')+(r.limpieza_en?' · '+limpFechaHora(r.limpieza_en):''):'Piso limpio y listo para la llegada',val:!!r.limpieza_ok,ini:r.limpieza_ok?limpIniciales(r.limpieza_por):''}];
+  if(doc) it.push({key:'doc_recibido',label:'Documentos de identidad recibidos',desc:'Email a roatservap@gmail.com',val:!!r.doc_recibido});
+  if(ins) it.push({key:'instrucciones_enviadas',label:'Instrucciones de acceso enviadas',desc:'Enviado al huesped',val:!!r.instrucciones_enviadas});
+  if(doc) it.push({key:'roat_registrado',label:'Registro en ROAT',desc:'Portal gobierno andorrano',val:!!r.roat_registrado});
+  return it;
+}
+function limpLlegada(r){ // fecha y hora de llegada (16:00 si no hay hora)
+  if(!r||!r.fecha_entrada) return null;
+  var p=String(r.fecha_entrada).split('-').map(Number), m=String(r.hora_llegada||'').match(/(\d{1,2})\s*[:.h]\s*(\d{2})/), hh=16, mm=0;
+  if(m&&+m[1]<24&&+m[2]<60){hh=+m[1];mm=+m[2];}
+  return new Date(p[0],p[1]-1,p[2],hh,mm);
+}
+function limpEstado(r){ // 'ok' limpio · 'alerta' sin limpiar y llega en menos de 24 h · '' nada
+  if(!r) return '';
+  if(r.limpieza_ok) return 'ok';
+  var ll=limpLlegada(r); if(!ll) return '';
+  var fin=new Date(ll); fin.setHours(23,59,59,999); // avisa desde 24 h antes hasta el final del día de llegada
+  var ahora=new Date();
+  return (ll-ahora<=24*3600000&&ahora<=fin)?'alerta':'';
+}
+function limpiezasPendientes(){
+  return (reservas||[]).filter(function(r){return limpEstado(r)==='alerta';}).sort(function(a,b){return limpLlegada(a)-limpLlegada(b);});
+}
+function limpCuando(r){
+  var ll=limpLlegada(r), h=Math.round((ll-new Date())/3600000), z=function(n){return (n<10?'0':'')+n;}, hora=z(ll.getHours())+':'+z(ll.getMinutes());
+  if(h<=0) return 'Ya ha llegado ('+fmtDate(r.fecha_entrada)+' '+hora+')';
+  var hoy=new Date(); hoy.setHours(0,0,0,0); var dia=new Date(ll); dia.setHours(0,0,0,0);
+  return (dia-hoy===0?'Llega hoy':'Llega mañana')+' a las '+hora+' · faltan '+h+' h';
+}
+function limpIcono(r,px){
+  var e=limpEstado(r); if(!e) return '';
+  var ok=e==='ok', t=ok?'Limpio'+(r.limpieza_por?' · '+r.limpieza_por:''):'SIN LIMPIAR · '+limpCuando(r);
+  return '<span title="'+planEscHtml(t)+'" style="flex-shrink:0;width:'+px+'px;height:'+px+'px;border-radius:50%;background:'+(ok?'#fff':'#FEE2E2')+';border:2px solid '+(ok?'#16A34A':'#DC2626')+';display:inline-flex;align-items:center;justify-content:center;font-size:'+Math.round(px*0.62)+'px;line-height:1;margin-right:3px;box-sizing:border-box">🧹</span>';
+}
+function limpBorde(r){return limpEstado(r)==='alerta'?';outline:2px dashed #1A1D27;outline-offset:1px':'';}
+async function marcarLimpieza(id,valor){
+  var r=(reservas||[]).find(function(x){return x.id===id;}); if(!r) return false;
+  var nombre=currentUser?(currentUser.name||currentUser.nombre||currentUser.username):'';
+  var data=valor?{limpieza_ok:true,limpieza_por:nombre||'?',limpieza_en:new Date().toISOString()}:{limpieza_ok:false,limpieza_por:null,limpieza_en:null};
+  var res=await sbUpdate('reservas',id,data);
+  if(res&&res.error){ console.error(res.error); toast(/limpieza/.test(res.error.message||'')?'Falta ejecutar H_limpieza.sql en Supabase':'Error: '+res.error.message); return false; }
+  Object.assign(r,data);
+  toast(valor?'Limpieza confirmada ('+limpIniciales(nombre)+')':'Limpieza desmarcada');
+  if(typeof renderReservas==='function') renderReservas();
+  if(document.getElementById('panel-planning')&&document.getElementById('panel-planning').classList.contains('active')) renderPlanning();
+  actualizarCampanaAlertas();
+  return true;
 }
 
 function openChecklist(id){
@@ -4365,12 +4422,7 @@ function openChecklist(id){
     'Precio: <b>'+r.precio.toFixed(2)+' €</b> &nbsp;·&nbsp; Taxa: <b>'+r.taxa.toFixed(2)+' €</b>'+
     (r.observaciones?'<br>Obs: '+r.observaciones:'');
 
-  var items=[
-    {key:'doc_recibido',    label:'Documentos de identidad recibidos',desc:'Email a roatservap@gmail.com',val:r.doc_recibido},
-    {key:'roat_registrado', label:'Registrado en plataforma ROAT',   desc:'Portal gobierno andorrano',   val:r.roat_registrado},
-    {key:'instrucciones_enviadas',label:'Instrucciones de acceso enviadas',desc:'Enviado al huesped', val:r.instrucciones_enviadas},
-    {key:'taxa_cobrada',    label:'Taxa turistica cobrada al checkout',desc:'Confirmar con limpieza',      val:r.taxa_cobrada}
-  ];
+  var items=checklistItems(r);
   var h='';
   items.forEach(function(item){
     var done=item.val;
@@ -4378,8 +4430,11 @@ function openChecklist(id){
     h+='<div style="width:22px;height:22px;border-radius:50%;border:2px solid '+(done?'#22C55E':'#D1D5DB')+';background:'+(done?'#22C55E':'white')+';display:flex;align-items:center;justify-content:center;flex-shrink:0">';
     if(done) h+='<span style="color:white;font-size:12px;font-weight:700">&#10003;</span>';
     h+='</div>';
-    h+='<div><div style="font-size:13px;font-weight:600;color:'+(done?'#15803D':'#1A1D27')+'">'+item.label+'</div>';
-    h+='<div style="font-size:11px;color:#9CA3AF">'+item.desc+'</div></div></div>';
+    h+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:'+(done?'#15803D':'#1A1D27')+'">'+(item.key==='limpieza_ok'?'🧹 ':'')+item.label+'</div>';
+    h+='<div style="font-size:11px;color:#9CA3AF">'+planEscHtml(item.desc)+'</div></div>';
+    if(item.ini) h+='<span title="'+planEscHtml(item.desc)+'" style="flex-shrink:0;min-width:34px;height:28px;padding:0 6px;border-radius:14px;background:#DCFCE7;color:#15803D;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;letter-spacing:.04em">'+planEscHtml(item.ini)+'</span>';
+    else if(item.key==='limpieza_ok'&&limpEstado(r)==='alerta') h+='<span style="flex-shrink:0;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;background:#FEE2E2;color:#B91C1C">'+planEscHtml(limpCuando(r))+'</span>';
+    h+='</div>';
   });
   document.getElementById('checklist-items').innerHTML=h;
   document.getElementById('modal-checklist').style.display='flex';
@@ -4388,6 +4443,11 @@ function openChecklist(id){
 async function toggleCheck(id, key){
   var r=reservas.find(function(x){return x.id===id;});
   if(!r) return;
+  if(key==='limpieza_ok'){
+    if(r.limpieza_ok&&!confirm('¿Quitar la confirmación de limpieza de '+r.piso+'?')) return;
+    if(await marcarLimpieza(id,!r.limpieza_ok)) openChecklist(id);
+    return;
+  }
   var update={};
   update[key]=!r[key];
   try {
@@ -4477,14 +4537,25 @@ function alertaCuando(f){
   return n===-1?'Ayer (atrasada)':'Hace '+(-n)+' días (atrasada)';
 }
 function mostrarAlertas(forzar){
-  var lst=alertasPendientes();
+  var lst=alertasPendientes(), lp=limpiezasPendientes();
   var prev=document.getElementById('alertas-modal'); if(prev) prev.remove();
   actualizarCampanaAlertas();
-  if(!lst.length){ if(forzar) toast('No hay alertas pendientes'); return; }
+  if(!lst.length&&!lp.length){ if(forzar) toast('No hay alertas pendientes'); return; }
   var h='<div style="width:100%;max-width:460px;max-height:85vh;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)">';
-  h+='<div style="padding:14px 16px;border-bottom:1px solid #EEF0F4;display:flex;align-items:center;gap:10px"><div style="flex-grow:1"><div style="font-size:17px;font-weight:700;color:#B45309">Alertas pendientes ('+lst.length+')</div><div style="font-size:12px;color:#5B6275">Márcalas como hechas cuando estén resueltas</div></div>';
+  h+='<div style="padding:14px 16px;border-bottom:1px solid #EEF0F4;display:flex;align-items:center;gap:10px"><div style="flex-grow:1"><div style="font-size:17px;font-weight:700;color:#B45309">Alertas pendientes ('+(lst.length+lp.length)+')</div><div style="font-size:12px;color:#5B6275">Márcalas como hechas cuando estén resueltas</div></div>';
   h+='<button aria-label="Cerrar" onclick="cerrarAlertas()" style="width:34px;height:34px;border-radius:17px;border:none;background:#F1F2F6;font-size:18px;color:#5B6275;cursor:pointer">&#215;</button></div>';
   h+='<div style="overflow:auto;padding:6px 16px 10px 16px">';
+  lp.forEach(function(r){
+    var ya=limpLlegada(r)<=new Date();
+    h+='<div style="padding:10px 0;border-bottom:1px solid #F1F2F6">';
+    h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;background:#FEE2E2;color:#B91C1C">🧹 SIN LIMPIAR</span>';
+    h+='<span style="font-size:12px;font-weight:700;color:'+(ya?'#B91C1C':'#1A1D27')+'">'+planEscHtml(limpCuando(r))+'</span></div>';
+    h+='<div style="font-size:14px;font-weight:700">'+planEscHtml(r.piso)+' <span style="font-weight:500;color:#5B6275;font-size:12px">· '+planEscHtml(r.nombre_huesped||'')+' · '+fmtDate(r.fecha_entrada)+' → '+fmtDate(r.fecha_salida)+'</span></div>';
+    h+='<div style="font-size:13px;margin:4px 0 8px 0">La limpieza de este piso todavía no está confirmada.</div>';
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="Promise.resolve(marcarLimpieza('+r.id+',true)).then(function(ok){if(ok)mostrarAlertas(false);})" style="height:34px;padding:0 14px;border-radius:8px;border:none;background:#16A34A;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Limpieza confirmada</button>';
+    h+='<button onclick="cerrarAlertas();openChecklist('+r.id+')" style="height:34px;padding:0 14px;border-radius:8px;border:1px solid #E2E5ED;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Ver checklist</button></div>';
+    h+='</div>';
+  });
   lst.forEach(function(r){
     var urg=!!r.alerta_urgente;
     h+='<div style="padding:10px 0;border-bottom:1px solid #F1F2F6">';
@@ -4515,7 +4586,7 @@ async function marcarAlertaHecha(id){
   mostrarAlertas(false); renderPlanning();
 }
 function actualizarCampanaAlertas(){
-  var n=alertasPendientes().length;
+  var n=alertasPendientes().length+limpiezasPendientes().length;
   ['plan-alertas-btn','pm-alertas-btn'].forEach(function(id){
     var b=document.getElementById(id); if(!b) return;
     b.style.display=n?'inline-flex':'none';
@@ -4640,7 +4711,8 @@ function renderPlanning(){
 
       var pax=(r.personas&&r.personas>0)?Math.min(10,Math.max(1,r.personas)):1;
 
-      h+='<div title="'+pax+' pax — '+r.nombre_huesped+' ('+r.plataforma+')" onclick="openChecklist('+r.id+')" style="position:absolute;left:'+left+'px;top:6px;width:'+(width-1)+'px;height:'+(rowH-12)+'px;background:'+col+';border-radius:3px;cursor:pointer;display:flex;align-items:center;padding:0 6px;overflow:hidden">';
+      h+='<div title="'+pax+' pax — '+r.nombre_huesped+' ('+r.plataforma+')" onclick="openChecklist('+r.id+')" style="position:absolute;left:'+left+'px;top:6px;width:'+(width-1)+'px;height:'+(rowH-12)+'px;background:'+col+';border-radius:3px;cursor:pointer;display:flex;align-items:center;padding:0 6px;overflow:hidden'+limpBorde(r)+'">';
+      h+=limpIcono(r,18);
       if(alertaActiva(r)) h+='<span title="Alerta pendiente" style="flex-shrink:0;width:14px;height:14px;border-radius:7px;background:#fff;color:#DC2626;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;margin-right:3px">!</span>';
       h+='<span style="font-size:10px;font-weight:700;color:white;flex-shrink:0;white-space:nowrap">'+pax+'P</span>';
       h+='<span style="font-size:10px;font-weight:600;color:white;white-space:nowrap;overflow:hidden;margin-left:3px">'+r.nombre_huesped+'</span>';
@@ -4780,7 +4852,7 @@ function renderPlanMobile(){
     h+='<button onclick="pmAplicarFechas()" style="height:34px;padding:0 12px;border-radius:8px;border:none;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0">Ver</button>';
     h+='</div></div>';
   }
-  var nAl=alertasPendientes().length;
+  var nAl=alertasPendientes().length+limpiezasPendientes().length;
   if(nAl) h+='<button id="pm-alertas-btn" onclick="mostrarAlertas(true)" style="display:inline-flex;width:100%;align-items:center;justify-content:space-between;margin-bottom:10px;height:38px;padding:0 12px;border-radius:10px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit"><span>Alertas pendientes</span><span class="n" style="background:#DC2626;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px">'+nAl+'</span></button>';
   // Recuadros
   var box=function(k,n,lbl,bg,c1,c2){ return '<button class="pm-box" onclick="pmOpen(\''+k+'\')" style="background:'+bg+'"><div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:22px;font-weight:700;color:'+c1+'">'+n+'</span><span style="font-size:15px;color:'+c1+'">&#8250;</span></div><div style="font-size:11px;font-weight:600;color:'+c2+'">'+lbl+'</div></button>'; };
@@ -4855,8 +4927,9 @@ function renderPlanMobile(){
         var rl=di<0?'0':'11px', rr=de>n?'0':'11px';
         var bw=Math.max(6,Math.round((s1-s0)*cellW)-1), corta=bw<34;
         var txt=corta?(pax?pax+'P':''):(pax?pax+'P ':'')+planEscHtml(r.nombre_huesped||'');
+        txt=limpIcono(r,corta?14:17)+txt;
         if(alertaActiva(r)) txt='<span title="Alerta pendiente" style="flex-shrink:0;width:13px;height:13px;border-radius:7px;background:#fff;color:#DC2626;font-size:9px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;margin-right:3px">!</span>'+txt;
-        g+='<div onclick="openChecklist('+r.id+')" title="'+planEscHtml((r.nombre_huesped||'')+(r.fecha_salida===y0?' · sale hoy 10:00':''))+'" style="position:absolute;top:5px;height:22px;left:'+Math.round(labelW+s0*cellW)+'px;width:'+bw+'px;background:'+col+';border-radius:'+rl+' '+rr+' '+rr+' '+rl+';color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;padding:0 '+(corta?'3px':'6px')+';box-sizing:border-box;white-space:nowrap;overflow:hidden;cursor:pointer">'+txt+'</div>';
+        g+='<div onclick="openChecklist('+r.id+')" title="'+planEscHtml((r.nombre_huesped||'')+(r.fecha_salida===y0?' · sale hoy 10:00':''))+'" style="position:absolute;top:5px;height:22px;left:'+Math.round(labelW+s0*cellW)+'px;width:'+bw+'px;background:'+col+';border-radius:'+rl+' '+rr+' '+rr+' '+rl+';color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;padding:0 '+(corta?'3px':'6px')+';box-sizing:border-box;white-space:nowrap;overflow:hidden;cursor:pointer'+limpBorde(r)+'">'+txt+'</div>';
       });
       g+='</div>';
     });
@@ -6174,7 +6247,7 @@ function reprintNomina(id){
 
 //=== ACCESOS: acciones que cambian o borran datos =============================
 var ACC_ESCRITURA_GESTION=['calAdd','dispAdd','cfgAddAdmin','cfgAddPiso','cfgAddWorker','confPrev','confRec','rejRec','editRec','saveEditRec',
-  'editReserva','editReservaFromChecklist','saveReserva','marcarAlertaHecha','openNuevaReserva','planNuevaReserva','planCfgAddPiso','planCfgAddSector',
+  'editReserva','editReservaFromChecklist','marcarLimpieza','saveReserva','marcarAlertaHecha','openNuevaReserva','planNuevaReserva','planCfgAddPiso','planCfgAddSector',
   'submitAdmin','submitWorker','toggleSvcEstado','saveSvcRealizado','processWAChat','confirmWAImport','toggleCheck','cfgAddUser'];
 var ACC_BORRAR_GESTION=['calDel','dispDel','delRec','deleteReserva','deleteSvcRealizado'];
 var ACC_ESCRITURA_NOMINAS=['generarNominaPDF','enviarNominaEmail'];
