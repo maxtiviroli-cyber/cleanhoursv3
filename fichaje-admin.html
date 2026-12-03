@@ -192,6 +192,10 @@ table.ctl-t .m{font-family:var(--mono);white-space:nowrap}
 .rep-fila .mv{width:34px;height:34px;padding:0;border-radius:8px;border:1px solid var(--s1);background:var(--base);color:var(--sub);flex:0 0 auto}
 .rep-fila .mv:disabled{opacity:.3}
 .rep-fila .ch{font-size:11px;color:var(--muted);display:block;font-weight:400}
+details.nomf{margin-top:14px;border:1px solid var(--s1);border-radius:10px;padding:0 12px}
+details.nomf summary{cursor:pointer;padding:12px 0;font-weight:700}
+details.nomf .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media(max-width:520px){details.nomf .g2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -987,8 +991,28 @@ function abrirPersona(p) {
     '<p class="nota">Déjalo sin marcar para el personal de limpieza.</p>' +
     '<label class="check"><input type="checkbox" id="pe-act"' + (!p || p.activo ? ' checked' : '') + '> Activa (puede fichar)</label>' +
     (!nueva ? '<p class="nota">Si la desactivas, se cierra su sesión en el móvil y no podrá fichar. Sus fichajes anteriores se conservan.</p>' : '') +
+    '<details class="nomf" id="pe-nom"><summary>Datos para la nómina</summary><p class="nota" id="pn-est">Cargando…</p><div class="g2">' +
+    '<div><label class="campo" for="pn-nom_complet">Nombre y apellidos (como en la nómina)</label>' + '<input class="inp" id="pn-nom_complet" type="text" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-cass">Nº CASS</label>' + '<input class="inp" id="pn-cass" type="text" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-carrec">Cargo</label>' + '<input class="inp" id="pn-carrec" type="text" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-cno">Código CNO</label>' + '<input class="inp" id="pn-cno" type="text" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-alta">Alta CASS</label>' + '<input class="inp" id="pn-alta" type="date" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-baixa">Baja CASS</label>' + '<input class="inp" id="pn-baixa" type="date" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-tipus">Cómo cobra</label>' + '<select class="inp" id="pn-tipus"><option value="fijo">Sueldo fijo mensual</option><option value="horas">Por horas trabajadas</option></select>' + '</div>' +
+    '<div><label class="campo" for="pn-salari">Sueldo fijo mensual (€)</label>' + '<input class="inp" id="pn-salari" type="text" inputmode="decimal" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-preu_hora">Precio hora (€)</label>' + '<input class="inp" id="pn-preu_hora" type="text" inputmode="decimal" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-hores_mes">Horas mes de contrato</label>' + '<input class="inp" id="pn-hores_mes" type="text" inputmode="decimal" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-hores_setmana">Horas semana</label>' + '<input class="inp" id="pn-hores_setmana" type="text" inputmode="decimal" autocomplete="off">' + '</div>' +
+    '<div><label class="campo" for="pn-vac_any">Días de vacaciones al año</label>' + '<input class="inp" id="pn-vac_any" type="text" inputmode="decimal" autocomplete="off">' + '</div>' +
+    '</div><p class="nota">Se usan al emitir la nómina en Gestión → Emitir Nómina.</p></details>' +
     '<div class="pie"><button class="btn" id="pe-can">Cancelar</button><button class="btn pri" id="pe-ok">Guardar</button></div>');
   $('pe-can').onclick = cerrarModal;
+  var NOMK = ["nom_complet", "cass", "carrec", "cno", "alta", "baixa", "tipus", "salari", "preu_hora", "hores_mes", "hores_setmana", "vac_any"], nomOk = false, nomIni = {};
+  (p ? adm('nom_personas', {}) : Promise.resolve([])).then(function (lst) {
+    var d = ((lst || []).filter(function (x) { return p && x.id === p.id; })[0] || {}).nomina || {};
+    NOMK.forEach(function (k) { if ($('pn-' + k)) $('pn-' + k).value = d[k] != null ? d[k] : (k === 'tipus' ? 'fijo' : ''); nomIni[k] = $('pn-' + k).value; });
+    nomOk = true; $('pn-est').textContent = '';
+  }, function (e) { $('pn-est').textContent = /nom_personas|function|404/.test(e.codigo || '') ? 'Falta ejecutar G_nominas.sql en Supabase.' : textoError(e); });
   $('pe-gen').onclick = function () { $('pe-pin').value = pinAleatorio(); };
   var usuTocado = !nueva, usuT = null;
   $('pe-usu').addEventListener('input', function () { usuTocado = true; this.value = this.value.toLowerCase().replace(/\s/g, ''); });
@@ -1023,6 +1047,11 @@ function abrirPersona(p) {
       return adm('fichaje_admin_opciones_persona', { p_id: idP, p_indica_disponibilidad: $('pe-disp').checked, p_controla_horario: $('pe-ctl').checked }).then(function () {
         if ((p && (p.nombre_cleanhours || '')) === nch) return;
         return adm('fichaje_admin_nombre_cleanhours', { p_id: idP, p_nombre: nch || null });
+      }).then(function () {
+        if (!nomOk) return;
+        var dn = {}, cambia = false;
+        NOMK.forEach(function (k) { dn[k] = $('pn-' + k).value.trim(); if (dn[k] !== nomIni[k]) cambia = true; });
+        if (cambia) return adm('nom_guardar_ficha', { p_id: idP, p_datos: dn });
       });
     }).then(function () {
       return cargarEstructura();

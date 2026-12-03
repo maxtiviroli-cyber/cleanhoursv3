@@ -229,6 +229,47 @@ tbody tr:hover{background:#F8F9FC}
 .terminal-table tbody tr:hover{background:#313244}
 .terminal-table tbody tr:last-child td{border-bottom:none}
 .terminal-empty{background:#1E1E2E;border-radius:var(--radius-lg);border:1px solid #313244;padding:40px;text-align:center;color:#6C7086;font-size:13px}
+/* Nómina: butlletí */
+.bt-l{font-size:10px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px}
+.bt-inp{width:100%;padding:9px 10px;border:1px solid #E2E5ED;border-radius:8px;font-size:14px;background:#fff;color:#1A1D27;font-family:inherit}
+.bt-g{display:grid;gap:12px;margin-bottom:12px}.bt-g2{grid-template-columns:repeat(2,1fr)}.bt-g3{grid-template-columns:2fr 1fr 1fr}.bt-g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.bt-g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.bt-g2,.bt-g3,.bt-g4{grid-template-columns:1fr}.bt-g4>div[style*="span 2"]{grid-column:auto!important}}
+.bt-aviso{margin-top:10px;background:#FFF6DB;color:#7A5A00;border-radius:8px;padding:10px 12px;font-size:13px}
+.bt-cal-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bt-cal{border-collapse:collapse;min-width:640px;width:100%;font-size:12px}
+.bt-cal th,.bt-cal td{border:1px solid #E2E5ED;padding:2px;text-align:center}
+.bt-cal thead th{background:#F4F5F8;font-weight:700;padding:6px 2px}
+.bt-cal tbody th{background:#FAFBFC;font-weight:600;color:#5B6275;width:60px;font-size:11px}
+.bt-sem{border-top:3px solid #D5D9E3}
+.bt-d button{width:100%;border:none;background:none;font-weight:700;font-size:13px;cursor:pointer;padding:5px 0;color:#1A1D27;border-radius:6px}
+.bt-d button:hover{background:#EEF3FF}.bt-d small{display:block;font-size:8px;color:#C92A2A;letter-spacing:.04em}
+.bt-d.fest{background:#FDECEC}.bt-cal .fuera{background:#F4F5F8;color:#B5BAC8;font-size:11px}
+.bt-cal td.pend{background:#FFF1D6}
+.bt-in{width:100%;min-width:44px;border:1px solid transparent;border-radius:6px;padding:7px 2px;text-align:center;font-size:14px;font-family:'DM Mono',monospace;background:transparent;color:#1A1D27;text-transform:uppercase}
+.bt-in:focus{border-color:#4F7FFF;background:#fff;outline:none}
+.bt-cal .bt-tot{background:#F4F5F8;font-family:'DM Mono',monospace;font-weight:700;min-width:46px}
+.bt-ctab{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+.bt-ctab th{font-size:10px;text-transform:uppercase;color:#5B6275;text-align:left;padding:6px;border-bottom:2px solid #E2E5ED}
+.bt-ctab td{padding:4px 6px;border-bottom:1px solid #F0F2F7}
+.bt-ctab .num{text-align:right;font-family:'DM Mono',monospace;white-space:nowrap}
+.bt-ctab .bt-sub td{font-size:10px;text-transform:uppercase;color:#5B6275;font-weight:700;padding-top:10px}
+.bt-ctab .bt-res td{font-weight:700;background:#FAFBFC}.bt-ctab .bt-res.fuerte td{background:#EEF3FF;color:#1A1D27}
+.bt-ci,.bt-ci-pct{width:96px;padding:7px 8px;border:1px solid #E2E5ED;border-radius:6px;text-align:right;font-family:'DM Mono',monospace;font-size:14px}
+.bt-ci-pct{width:78px}.bt-ct{width:100%;text-align:left;font-family:inherit}
+.bt-x{border:none;background:#F4F5F8;border-radius:6px;width:30px;height:30px;cursor:pointer;color:#5B6275;font-size:15px}
+.bt-altra{display:flex;gap:8px;margin-bottom:6px}.bt-altra input{padding:8px;border:1px solid #E2E5ED;border-radius:6px;font-size:14px}
+.bt-altra input:first-child{flex:1;min-width:0}.bt-altra .num{width:110px;text-align:right;font-family:'DM Mono',monospace}
+.bt-barra{position:sticky;bottom:0;background:#fff;border:1px solid #E8EAF0;border-radius:12px;box-shadow:0 -4px 16px rgba(0,0,0,.06);padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;z-index:5}
+.bt-sum{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#5B6275}.bt-sum b{font-family:'DM Mono',monospace;color:#1A1D27}
+.bt-sum .pagar b{color:var(--primary);font-size:17px}.bt-acc{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){.bt-acc{width:100%}.bt-acc .btn{flex:1}}
+.bt-prev-fondo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}
+.bt-prev-caja{background:#fff;border-radius:12px;width:min(1140px,100%);max-height:96vh;overflow:auto}
+.bt-prev-cab{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #E8EAF0}
+.bt-prev-esc{padding:4px;overflow:hidden}.bt-prev-esc iframe{width:1100px;height:780px;border:1px solid #E2E5ED;transform-origin:0 0;background:#fff}
+.bt-sw{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;color:#3A3F4E;cursor:pointer;line-height:1.4;text-transform:none;letter-spacing:normal;font-weight:400}
+.bt-sw input{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
 </style>
 </head>
 <body>
@@ -959,56 +1000,75 @@ tbody tr:hover{background:#F8F9FC}
     <div id="svc-resumen-output"></div>
   </div>
 
-  <!-- ══ PANEL: NOMINAS - EMITIR ════════════════════════ -->
+  <!-- ══ PANEL: NOMINAS - EMITIR (Butlletí de salari i compte d'hores) ══ -->
   <div class="panel" id="panel-nom-emitir">
-    <div style="margin-bottom:20px"><h2 style="font-size:20px;font-weight:700">Emitir Nomina</h2><div style="font-size:13px;color:var(--text2)">Genera la nomina de salario de una trabajadora</div></div>
+    <div style="margin-bottom:16px"><h2 style="font-size:20px;font-weight:700">Emitir Nómina</h2><div style="font-size:13px;color:var(--text2)">Butlletí de salari i compte d'hores · las horas se rellenan solas desde CleanHours y puedes cambiarlas</div></div>
+
     <div class="card"><div class="card-body">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Trabajadora (nombre completo)</label><input type="text" id="nom-trabajador" list="nom-trabajador-list" placeholder="Escribe el nombre completo..." style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px"><datalist id="nom-trabajador-list"></datalist></div>
-        <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">NIA</label><input type="text" id="nom-nia" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px"></div>
+      <div class="bt-g bt-g3">
+        <div><label class="bt-l" for="bt-persona">Trabajadora</label><select id="bt-persona" class="bt-inp" onchange="btElegirPersona()"></select></div>
+        <div><label class="bt-l" for="bt-mes">Mes</label><select id="bt-mes" class="bt-inp" onchange="btNuevoMes(true)"><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></div>
+        <div><label class="bt-l" for="bt-anio">Año</label><input type="number" id="bt-anio" class="bt-inp" onchange="btNuevoMes(true)"></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px">
-        <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Mes</label><select id="nom-mes" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px"><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></div>
-        <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Año</label><input type="number" id="nom-anio" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Mono',monospace"></div>
-        <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Tipo de contrato</label><input type="text" id="nom-contrato" list="nom-contrato-list" value="Plazo fijo" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px"><datalist id="nom-contrato-list"><option value="Plazo fijo"><option value="Indefinido"><option value="Obra o servicio"></datalist></div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px">
-        <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Jornada</label><input type="text" id="nom-jornada" list="nom-jornada-list" value="Media jornada (20 horas semanales, 100 horas mensuales)" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px"><datalist id="nom-jornada-list"><option value="Jornada completa (40 horas semanales, 173,33 horas mensuales)"><option value="Media jornada (20 horas semanales, 100 horas mensuales)"></datalist></div>
-      </div>
-      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
-        <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px">Conceptos economicos</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Salario Bruto (€)</label><input type="number" step="0.01" id="nom-bruto" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Mono',monospace;font-weight:700" oninput="calcNomNeto()"></div>
-          <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">% Seguridad Social</label><input type="number" step="0.01" id="nom-ss-pct" value="6.5" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Mono',monospace" oninput="calcNomNeto()"></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
-          <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Anticipo (€)</label><input type="number" step="0.01" id="nom-anticipo" value="0" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Mono',monospace" oninput="calcNomNeto()"></div>
-          <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Otros descuentos (€)</label><input type="number" step="0.01" id="nom-otros-desc" value="0" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Mono',monospace" oninput="calcNomNeto()"></div>
-        </div>
-      </div>
-      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
-        <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px">Otros conceptos</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Permiso retribuido pagado (dias)</label><input type="number" step="0.5" id="nom-permiso" value="0" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Mono',monospace"></div>
-          <div><label style="font-size:10px;font-weight:600;color:#666;text-transform:uppercase;display:block;margin-bottom:4px">Vacaciones generadas (dias)</label><input type="number" step="0.5" id="nom-vacaciones" value="0" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'DM Mono',monospace"></div>
-        </div>
-      </div>
-      <div style="margin-top:16px;padding:14px;background:var(--bg);border-radius:var(--radius);display:flex;justify-content:space-between;align-items:center">
-        <div style="font-size:12px;color:var(--text2)">
-          <div>Salario Bruto: <strong class="mono" id="nom-preview-bruto">0,00 €</strong></div>
-          <div>Descuento SS: <strong class="mono" id="nom-preview-ss">-0,00 €</strong></div>
-          <div>Anticipo: <strong class="mono" id="nom-preview-ant">-0,00 €</strong></div>
-        </div>
-        <div style="text-align:right">
-          <div style="font-size:10px;color:var(--text2);text-transform:uppercase">Salario Neto a percibir</div>
-          <div style="font-size:24px;font-weight:800;font-family:'DM Mono',monospace;color:var(--primary)" id="nom-preview-neto">0,00 €</div>
-        </div>
-      </div>
-      <div style="margin-top:16px;text-align:right;display:flex;gap:8px;justify-content:flex-end">
-        <button class="btn" style="background:var(--primary);color:#fff;padding:10px 24px;font-size:13px" onclick="generarNominaPDF()">&#128438; Generar PDF</button>
-        <button class="btn" style="background:var(--surface);border:1px solid var(--border);padding:10px 24px;font-size:13px" onclick="enviarNominaEmail()">&#9993; Enviar por correo</button>
-      </div>
+      <label class="bt-sw"><input type="checkbox" id="bt-sin-horas" onchange="btCambiarSinHoras()"><span><b>Sin registro de horas</b> — no se usa el calendario ni CleanHours; escribes los conceptos a mano y la nómina sale sin el compte d'hores</span></label>
+      <div id="bt-nota-sin" class="bt-aviso" style="display:none;background:#EEF3FF;color:#2B3A67">Modo sin horas: escribe la cantidad y el precio de cada concepto (por ejemplo «Hores» 120 × 10,50). Las vacaciones realizadas también se escriben a mano.</div>
+      <div id="bt-estado" style="font-size:12px;color:var(--text2);margin-top:8px"></div>
+      <div id="bt-existe" class="bt-aviso" style="display:none"></div>
     </div></div>
+
+    <div class="card"><div class="card-header"><div><div class="card-title">Datos de la trabajadora</div><div class="card-sub">Se guardan en su ficha y se usan la próxima vez</div></div></div><div class="card-body">
+      <div class="bt-g bt-g2"><div><label class="bt-l" for="bt-f-nom_complet">Nombre y apellidos</label><input id="bt-f-nom_complet" class="bt-inp"></div>
+        <div><label class="bt-l" for="bt-f-cass">Nº CASS de la trabajadora</label><input id="bt-f-cass" class="bt-inp"></div></div>
+      <div class="bt-g bt-g4"><div><label class="bt-l" for="bt-f-carrec">Cargo</label><input id="bt-f-carrec" class="bt-inp" placeholder="Netejadora"></div>
+        <div><label class="bt-l" for="bt-f-cno">Código CNO</label><input id="bt-f-cno" class="bt-inp"></div>
+        <div><label class="bt-l" for="bt-f-alta">Alta CASS</label><input type="date" id="bt-f-alta" class="bt-inp"></div>
+        <div><label class="bt-l" for="bt-f-baixa">Baja CASS</label><input type="date" id="bt-f-baixa" class="bt-inp"></div></div>
+      <div class="bt-g bt-g4"><div><label class="bt-l" for="bt-f-tipus">Cómo cobra</label><select id="bt-f-tipus" class="bt-inp"><option value="fijo">Sueldo fijo mensual</option><option value="horas">Por horas trabajadas</option></select></div>
+        <div id="bt-w-salari"><label class="bt-l" for="bt-f-salari">Sueldo fijo mensual (€)</label><input id="bt-f-salari" class="bt-inp" inputmode="decimal"></div>
+        <div><label class="bt-l" for="bt-f-preu_hora">Precio hora (€)</label><input id="bt-f-preu_hora" class="bt-inp" inputmode="decimal" placeholder="vacío = sueldo ÷ horas mes"></div>
+        <div><label class="bt-l" for="bt-f-hores_mes">Horas mes de contrato</label><input id="bt-f-hores_mes" class="bt-inp" inputmode="decimal"></div></div>
+      <div class="bt-g bt-g4"><div><label class="bt-l" for="bt-f-hores_setmana">Horas semana</label><input id="bt-f-hores_setmana" class="bt-inp" inputmode="decimal"></div>
+        <div><label class="bt-l" for="bt-f-vac_any">Días de vacaciones al año</label><input id="bt-f-vac_any" class="bt-inp" inputmode="decimal"></div>
+        <div id="bt-w-ficha" style="grid-column:span 2;display:flex;align-items:flex-end"><label style="font-size:13px;display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="bt-guardar-ficha" checked style="width:18px;height:18px"> Guardar estos datos en su ficha al generar</label></div></div>
+    </div></div>
+
+    <div class="card" id="bt-card-cal"><div class="card-header"><div><div class="card-title">Calendario de horas</div><div class="card-sub">Escribe las horas (8 o 7,5) o un código: FS descanso, V vacaciones, BM baja médica, AJ/AI ausencia justificada/injustificada, PR/PNR permiso retribuido/no retribuido. Pulsa el número del día para marcarlo como festivo.</div></div>
+      <button class="btn" style="background:var(--surface);border:1px solid var(--border);padding:8px 14px;font-size:12px;white-space:nowrap" onclick="if(confirm('¿Volver a leer las horas de CleanHours? Se cambian las horas del calendario.'))btRellenarCH(false)">↻ Leer de CleanHours</button></div><div class="card-body">
+      <div id="bt-ch-aviso" style="font-size:12px;color:var(--text2);margin-bottom:8px"></div>
+      <div id="bt-cal"></div>
+      <div id="bt-mes-tot" style="font-size:12.5px;margin-top:10px"></div>
+    </div></div>
+
+    <div class="card"><div class="card-header"><div><div class="card-title">Conceptos</div><div class="card-sub">Cantidad y precio se calculan solos; si escribes otro valor se queda el tuyo (↺ lo devuelve al automático)</div></div></div><div class="card-body">
+      <div class="bt-cal-wrap"><table class="bt-ctab"><thead><tr><th>Concepto</th><th class="num">Cantidad</th><th class="num">Precio</th><th class="num">Total</th><th></th></tr></thead>
+        <tbody id="bt-conc"></tbody>
+        <tbody><tr><td colspan="5"><button type="button" class="btn" style="background:var(--surface);border:1px dashed var(--border);padding:6px 12px;font-size:12px" onclick="btAddConc()">+ Añadir concepto</button></td></tr>
+        <tr class="bt-res"><td colspan="3">Total parte fija</td><td class="num" id="bt-r-fixa"></td><td></td></tr>
+        <tr class="bt-res"><td colspan="3">Total parte variable</td><td class="num" id="bt-r-var"></td><td></td></tr>
+        <tr class="bt-res fuerte"><td colspan="3">Salario bruto</td><td class="num" id="bt-r-brut"></td><td></td></tr>
+        <tr><td colspan="2">Deducción CASS (parte trabajadora)</td><td class="num"><input id="bt-f-cass_pct" class="bt-ci-pct" inputmode="decimal"> %</td><td class="num" id="bt-r-cass"></td><td></td></tr>
+        <tr><td colspan="2">Retención IRPF</td><td class="num"><input id="bt-f-irpf_pct" class="bt-ci-pct" inputmode="decimal"> %</td><td class="num" id="bt-r-irpf"></td><td></td></tr>
+        <tr class="bt-res fuerte"><td colspan="3">Salario neto</td><td class="num" id="bt-r-net"></td><td></td></tr></tbody></table></div>
+      <div style="margin-top:14px"><div class="bt-l">Otras deducciones o sumas (anticipos, material…) — en negativo si se descuenta</div>
+        <div id="bt-altres"></div>
+        <button type="button" class="btn" style="background:var(--surface);border:1px dashed var(--border);padding:6px 12px;font-size:12px;margin-top:6px" onclick="btAddAltra()">+ Añadir línea</button>
+        <div style="font-size:12px;margin-top:6px">Total otras: <b id="bt-r-altres"></b></div></div>
+    </div></div>
+
+    <div class="card"><div class="card-header"><div><div class="card-title">Vacaciones y bolsa de horas</div><div class="card-sub">«Acumuladas» viene del saldo de su nómina anterior; «Realizadas» cuenta los días con V</div></div></div><div class="card-body">
+      <div class="bt-cal-wrap"><table class="bt-ctab" style="max-width:520px"><thead><tr><th></th><th class="num">Horas</th><th class="num">Vacaciones (días)</th></tr></thead><tbody>
+        <tr><td>Acumuladas</td><td class="num"><input id="bt-hb-acum" class="bt-ci-pct" inputmode="decimal"></td><td class="num"><input id="bt-vac-acum" class="bt-ci-pct" inputmode="decimal"></td></tr>
+        <tr><td>Generadas</td><td class="num"><input id="bt-hb-gen" class="bt-ci-pct" inputmode="decimal"></td><td class="num"><input id="bt-vac-gen" class="bt-ci-pct" inputmode="decimal"></td></tr>
+        <tr><td>Realizadas</td><td class="num"><input id="bt-hb-real" class="bt-ci-pct" inputmode="decimal"></td><td class="num"><input id="bt-vac-real" class="bt-ci-pct" inputmode="decimal"></td></tr>
+        <tr class="bt-res"><td>Saldo</td><td class="num" id="bt-hb-saldo"></td><td class="num" id="bt-vac-saldo"></td></tr></tbody></table></div>
+      <label class="bt-l" for="bt-obs" style="margin-top:14px">Observaciones (salen en la nómina)</label>
+      <textarea id="bt-obs" class="bt-inp" rows="3" maxlength="600"></textarea>
+    </div></div>
+
+    <div class="bt-barra"><div id="bt-sum" class="bt-sum"></div>
+      <div class="bt-acc"><button class="btn" style="background:var(--surface);border:1px solid var(--border);padding:10px 16px;font-size:13px" onclick="btVistaPrevia()">Vista previa</button>
+        <button class="btn" style="background:var(--surface);border:1px solid var(--border);padding:10px 16px;font-size:13px" onclick="enviarNominaEmail()">&#9993; Generar y enviar</button>
+        <button class="btn" style="background:var(--primary);color:#fff;padding:10px 20px;font-size:13px" onclick="generarNominaPDF()">&#128438; Generar PDF y guardar</button></div></div>
   </div>
 
   <!-- ══ PANEL: NOMINAS - HISTORIAL ═════════════════════ -->
@@ -1524,7 +1584,7 @@ function showTab(name){
     var p=document.getElementById('panel-'+t); if(p) p.className='panel'+(t===name?' active':'');
     var b=document.getElementById('tab-'+t);   if(b) b.className='sb-item'+(t===name?' active':'');
   });
-  var titles={registro:'Registro de horas',auditoria:'Auditoria',dashboard:'Dashboard',config:'Configuracion',calendario:'Calendario',informe:'Informes',planning:'Planning','reservas-lista':'Reservas','reservas-inf':'Informes Reservas',importwa:'Importar WhatsApp','svc-registro':'Registro de servicio','svc-detalle':'Servicios realizados','svc-resumen':'Resumen de servicios','nom-emitir':'Emitir Nomina','nom-historial':'Historial de Nominas'};
+  var titles={registro:'Registro de horas',auditoria:'Auditoria',dashboard:'Dashboard',config:'Configuracion',calendario:'Calendario',informe:'Informes',planning:'Planning','reservas-lista':'Reservas','reservas-inf':'Informes Reservas',importwa:'Importar WhatsApp','svc-registro':'Registro de servicio','svc-detalle':'Servicios realizados','svc-resumen':'Resumen de servicios','nom-emitir':'Emitir Nómina','nom-historial':'Historial de Nominas'};
   document.getElementById('page-title').textContent=titles[name]||name;
   var crumb=document.getElementById('page-crumb'); if(crumb) crumb.textContent=titles[name]||name;
   if(name==='auditoria') renderAudit();
@@ -5416,7 +5476,8 @@ async function loadNominas(){
   if(!supa)return;
   try{
     var r=await supa.from('nominas').select('*').limit(10000);
-    if(!r.error&&r.data){
+    if(r.error||!r.data||!r.data.length){ try{ r={data:await accRpc('nom_listar',{p_user:'__token__',p_pass:accToken()})}; }catch(e2){} }
+    if(r.data){
       nominas=r.data;
       nominas.forEach(function(n){
         if(n.bruto!=null)n.bruto=parseFloat(n.bruto)||0;
@@ -5428,68 +5489,6 @@ async function loadNominas(){
       });
     }
   }catch(e){console.warn('loadNominas error:',e);}
-}
-
-function initNomEmitir(){
-  var cfg=getCfg();
-  var dl=document.getElementById('nom-trabajador-list');
-  // Sugerencias: trabajadores activos + nombres ya usados en nominas previas
-  var names={};
-  (cfg.workers||[]).forEach(function(w){names[w]=1;});
-  nominas.forEach(function(n){if(n.trabajador)names[n.trabajador]=1;});
-  dl.innerHTML=Object.keys(names).sort().map(function(w){return'<option value="'+w.replace(/"/g,'&quot;')+'">';}).join('');
-  var now=new Date();
-  document.getElementById('nom-trabajador').value='';
-  document.getElementById('nom-anio').value=now.getFullYear();
-  document.getElementById('nom-mes').value=String(now.getMonth()+1).padStart(2,'0');
-  document.getElementById('nom-nia').value='';
-  document.getElementById('nom-contrato').value='Plazo fijo';
-  document.getElementById('nom-jornada').value='Media jornada (20 horas semanales, 100 horas mensuales)';
-  document.getElementById('nom-bruto').value='';
-  document.getElementById('nom-ss-pct').value='6.5';
-  document.getElementById('nom-anticipo').value='0';
-  document.getElementById('nom-otros-desc').value='0';
-  document.getElementById('nom-permiso').value='0';
-  document.getElementById('nom-vacaciones').value='0';
-  calcNomNeto();
-}
-
-function calcNomNeto(){
-  var bruto=parseFloat(document.getElementById('nom-bruto').value)||0;
-  var ssPct=parseFloat(document.getElementById('nom-ss-pct').value)||0;
-  var anticipo=parseFloat(document.getElementById('nom-anticipo').value)||0;
-  var otrosDesc=parseFloat(document.getElementById('nom-otros-desc').value)||0;
-  var ssMonto=bruto*ssPct/100;
-  var neto=bruto-ssMonto-anticipo-otrosDesc;
-  document.getElementById('nom-preview-bruto').textContent=fmt2(bruto);
-  document.getElementById('nom-preview-ss').textContent='-'+fmt2(ssMonto);
-  document.getElementById('nom-preview-ant').textContent='-'+fmt2(anticipo+otrosDesc);
-  document.getElementById('nom-preview-neto').textContent=fmt2(neto);
-  return {bruto:bruto,ssPct:ssPct,ssMonto:ssMonto,anticipo:anticipo,otrosDesc:otrosDesc,neto:neto};
-}
-
-function getNomFormData(){
-  var trabajador=document.getElementById('nom-trabajador').value.trim();
-  if(!trabajador){toast('Escribe el nombre de la trabajadora');return null;}
-  var nia=document.getElementById('nom-nia').value.trim();
-  var mes=document.getElementById('nom-mes').value;
-  var anio=document.getElementById('nom-anio').value;
-  var contrato=document.getElementById('nom-contrato').value.trim();
-  var jornada=document.getElementById('nom-jornada').value.trim();
-  var calc=calcNomNeto();
-  var permiso=parseFloat(document.getElementById('nom-permiso').value)||0;
-  var vacaciones=parseFloat(document.getElementById('nom-vacaciones').value)||0;
-
-  var meses=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  var mesNombre=meses[parseInt(mes)]||mes;
-  var ultimoDia=new Date(anio,parseInt(mes),0).getDate();
-
-  return {
-    trabajador:trabajador,nia:nia,mes:mes,anio:anio,mesNombre:mesNombre,ultimoDia:ultimoDia,
-    contrato:contrato,jornada:jornada,
-    bruto:calc.bruto,ssPct:calc.ssPct,ssMonto:calc.ssMonto,anticipo:calc.anticipo,otrosDesc:calc.otrosDesc,neto:calc.neto,
-    permiso:permiso,vacaciones:vacaciones
-  };
 }
 
 function buildNominaHTML(d){
@@ -5550,61 +5549,489 @@ function buildNominaHTML(d){
   return html;
 }
 
-async function saveNomina(d){
-  var obj={
-    id:Date.now()*100+Math.floor(Math.random()*100),
-    trabajador:d.trabajador,nia:d.nia,mes:d.mes,anio:d.anio,
-    contrato:d.contrato,jornada:d.jornada,
-    bruto:d.bruto,ss_pct:d.ssPct,ss_monto:d.ssMonto,anticipo:d.anticipo,otros_desc:d.otrosDesc,neto:d.neto,
-    permiso:d.permiso,vacaciones:d.vacaciones,
-    created_at:new Date().toISOString()
+//=== NÓMINA: BUTLLETÍ DE SALARI I COMPTE D'HORES ============================
+var BT_EMPRESA={nom:'SERVAP TURISTICS',declarant:'F-277375-Z',adreca:'Carrer Pas de la Casa 1, Edifici Pujol 4-2 · Vila d\'Encamp AD200',tel:'+376 679 669'};
+var BT_MESOS=['','Gener','Febrer','Març','Abril','Maig','Juny','Juliol','Agost','Setembre','Octubre','Novembre','Desembre'];
+var BT_MESES=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var BT_CODIS=['FS','V','BM','AJ','AI','PR','PNR'];
+var BT_CONC=[ // conceptos fijos del butlletí
+  {k:'sal',t:'Salari Fixe Mensual',fixa:true},{k:'hor',t:'Hores',fixa:true},
+  {k:'hx',t:'Hores Extres +40%'},{k:'noc',t:'Plus nocturnitat'},{k:'hxn',t:'Hores Extres Nocturnitat'},
+  {k:'lloc',t:'Complement lloc de treball'},{k:'dvac',t:'Diferencial vacances'},{k:'fest',t:'Festiu Calendari'}];
+var BT_FICHA=['nom_complet','cass','carrec','cno','alta','baixa','tipus','salari','preu_hora','hores_mes','hores_setmana','vac_any','cass_pct','irpf_pct'];
+var BT={personas:null,p:null,editId:null,mes:'',anio:'',dias:{},conc:[],altres:[],vac:{},hb:{},iniciado:false,abrir:null,avisoCH:''};
+
+function btCred(o){return Object.assign({p_user:'__token__',p_pass:accToken()},o||{});}
+function btEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function btNum(v){
+  if(v==null)return 0; var s=String(v).trim().replace(/\s|€|%/g,''); if(!s)return 0;
+  if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');
+  var n=parseFloat(s); return isFinite(n)?n:0;
+}
+function btR2(n){return Math.round((+n||0)*100)/100;}
+function btE(n){ // 1.568,67
+  n=btR2(n); var neg=n<0; var p=Math.abs(n).toFixed(2).split('.');
+  return (neg?'-':'')+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+p[1];
+}
+function btH(n){n=btR2(n); return (Math.round(n)===n?String(n):String(n).replace('.',','));}
+function btPad(n){return (n<10?'0':'')+n;}
+function btIso(y,m,d){return y+'-'+btPad(m)+'-'+btPad(d);}
+function btPascua(y){ // domingo de Pascua (gregoriano)
+  var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+      h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+      mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;
+  return Date.UTC(y,mes-1,dia);
+}
+function btFestius(y){ // festivos nacionales de Andorra
+  var out={}, fix=['01-01','01-06','03-14','05-01','08-15','09-08','11-01','12-08','12-25','12-26'];
+  fix.forEach(function(x){out[y+'-'+x]=1;});
+  var P=btPascua(y),D=86400000;
+  [-47,-2,1,50].forEach(function(o){out[new Date(P+o*D).toISOString().slice(0,10)]=1;}); // Carnaval, Div. Sant, Dl. Pasqua, Dl. Pentecosta
+  return out;
+}
+function btSetmanes(anio,mes){ // semanas de lunes a domingo que cubren el mes
+  var y=+anio,m=+mes,D=86400000,ini=Date.UTC(y,m-1,1),fin=Date.UTC(y,m,0);
+  var dow=(new Date(ini).getUTCDay()+6)%7, t=ini-dow*D, out=[];
+  while(t<=fin){
+    var s=[]; for(var i=0;i<7;i++){var dt=new Date(t+i*D); s.push({iso:dt.toISOString().slice(0,10),d:dt.getUTCDate(),fuera:dt.getUTCMonth()!==m-1});}
+    out.push(s); t+=7*D;
+  }
+  return out;
+}
+function btDiaNum(v){var s=String(v||'').trim(); if(!s||isNaN(btNum(s))||!/^[\d.,]+$/.test(s))return 0; return btNum(s);}
+function btCodi(v){var s=String(v||'').trim().toUpperCase(); return BT_CODIS.indexOf(s)>=0?s:'';}
+
+// ---------- Carga ----------
+function initNomEmitir(){
+  if(BT.personas&&BT.iniciado&&!BT.abrir) return;
+  var ini=function(){
+    var sel=document.getElementById('bt-persona');
+    sel.innerHTML='<option value="">— Elige una persona —</option>'+BT.personas.map(function(p){
+      return '<option value="'+btEsc(p.id)+'">'+btEsc(p.nombre)+(p.activo?'':' (inactiva)')+'</option>';}).join('')+
+      '<option value="__otra">✎ Otra persona (escribir los datos)</option>';
+    if(BT.abrir){var n=BT.abrir;BT.abrir=null;btAbrirDatos(n);return;}
+    if(!BT.iniciado){
+      var now=new Date(); if(now.getDate()<=15) now=new Date(now.getFullYear(),now.getMonth()-1,1);
+      document.getElementById('bt-mes').value=btPad(now.getMonth()+1);
+      document.getElementById('bt-anio').value=now.getFullYear();
+      BT.iniciado=true; btNuevoMes(false);
+    }
   };
-  if(!supa)return null;
+  if(BT.personas) return ini();
+  document.getElementById('bt-estado').textContent='Cargando personas…';
+  accRpc('nom_personas',btCred()).then(function(r){BT.personas=r||[];document.getElementById('bt-estado').textContent='';ini();},
+    function(e){document.getElementById('bt-estado').innerHTML='<span style="color:#C92A2A">'+(/nom_personas|404/.test(e.codigo||'')?'Falta ejecutar G_nominas.sql en Supabase.':'No se pudieron cargar las personas ('+btEsc(e.codigo)+').')+'</span>';});
+}
+function btPersona(){return BT.p;}
+function btOtra(){return !!(BT.p&&!BT.p.id);}
+function btSinHoras(){return document.getElementById('bt-sin-horas').checked;}
+function btNom(){return (BT.p&&BT.p.nombre)||document.getElementById('bt-f-nom_complet').value.trim()||'otra persona';}
+function btMismo(n){ // ¿esta nómina es de la persona elegida?
+  if(!BT.p) return false;
+  if(BT.p.id) return n.personal_id===BT.p.id;
+  var nom=document.getElementById('bt-f-nom_complet').value.trim().toLowerCase();
+  return !n.personal_id&&!!nom&&String(n.trabajador||'').trim().toLowerCase()===nom;
+}
+function btModo(){ // muestra u oculta lo que depende de las horas
+  var otra=btOtra();
+  var chk=document.getElementById('bt-sin-horas');
+  if(otra){ if(!chk.checked) BT.forzado=true; chk.checked=true; }
+  else if(BT.forzado){ chk.checked=false; BT.forzado=false; }
+  var sin=btSinHoras()||otra;
+  document.getElementById('bt-sin-horas').disabled=otra;
+  document.getElementById('bt-card-cal').style.display=sin?'none':'';
+  document.getElementById('bt-w-ficha').style.display=otra?'none':'';
+  document.getElementById('bt-nota-sin').style.display=sin?'block':'none';
+}
+function btCambiarSinHoras(){
+  if(!btSinHoras()&&BT.p&&BT.p.id){ btRellenarCH(true); }
+  btModo(); btActualizar(true);
+}
+function btElegirPersona(){
+  var id=document.getElementById('bt-persona').value;
+  BT.p=id==='__otra'?{id:null,nombre:'',nomina:{}}:((BT.personas||[]).filter(function(p){return p.id===id;})[0]||null);
+  btPonerFicha(BT.p?BT.p.nomina||{}:{}, BT.p&&BT.p.id?BT.p:null);
+  if(id==='__otra'){ document.getElementById('bt-f-nom_complet').focus(); }
+  btNuevoMes(true);
+}
+function btPonerFicha(f,p){
+  BT_FICHA.forEach(function(k){var el=document.getElementById('bt-f-'+k); if(el) el.value=f[k]!=null?f[k]:'';});
+  if(!f.nom_complet&&p) document.getElementById('bt-f-nom_complet').value=p.nombre.toUpperCase();
+  if(!f.tipus) document.getElementById('bt-f-tipus').value='fijo';
+  if(!f.hores_mes) document.getElementById('bt-f-hores_mes').value='173,33';
+  if(!f.hores_setmana) document.getElementById('bt-f-hores_setmana').value='40';
+  if(!f.vac_any) document.getElementById('bt-f-vac_any').value='22';
+  if(!f.cass_pct) document.getElementById('bt-f-cass_pct').value='6,5';
+  if(!f.irpf_pct) document.getElementById('bt-f-irpf_pct').value='0';
+  btTipus();
+}
+function btFicha(){var f={};BT_FICHA.forEach(function(k){var el=document.getElementById('bt-f-'+k);f[k]=el?el.value.trim():'';});return f;}
+function btTipus(){
+  var fijo=document.getElementById('bt-f-tipus').value==='fijo';
+  document.getElementById('bt-w-salari').style.display=fijo?'':'none';
+}
+function btPreuHora(f){var p=btNum(f.preu_hora); if(p>0)return btR2(p); var s=btNum(f.salari),hm=btNum(f.hores_mes); return hm>0?btR2(s/hm):0;}
+
+// Nuevo periodo: calendario vacío + conceptos por defecto + horas de CleanHours
+function btNuevoMes(rellenar){
+  BT.mes=document.getElementById('bt-mes').value; BT.anio=String(document.getElementById('bt-anio').value||'');
+  BT.editId=null; BT.dias={}; BT.altres=[]; BT.avisoCH='';
+  var fest=btFestius(+BT.anio);
+  btSetmanes(BT.anio,BT.mes).forEach(function(s){s.forEach(function(d){BT.dias[d.iso]={h:'',x:'',fest:!!fest[d.iso]};});});
+  BT.conc=BT_CONC.map(function(c){return {k:c.k,t:c.t,fixa:!!c.fixa,q:0,p:0,mq:false,mp:false};});
+  BT.vac={acum:null,gen:null,real:null}; BT.hb={acum:null,gen:null,real:null};
+  document.getElementById('bt-obs').value='';
+  btAvisoExistente();
+  btPintar();
+  btModo();
+  if(rellenar&&BT.p&&BT.p.id&&!btSinHoras()) btRellenarCH(true);
+}
+function btExistente(){
+  if(!BT.p) return null;
+  return nominas.filter(function(n){return btMismo(n)&&String(n.mes)===BT.mes&&String(n.anio)===BT.anio&&n.id!==BT.editId;})[0]||null;
+}
+function btAvisoExistente(){
+  var ex=btExistente(), el=document.getElementById('bt-existe');
+  el.innerHTML=ex?'Ya hay una nómina de '+btEsc(btNom())+' de '+BT_MESES[+BT.mes]+' '+BT.anio+'. Si generas otra, se sustituye. <button class="btn" style="padding:4px 10px;font-size:12px" onclick="btAbrir('+ex.id+')">Abrir la emitida</button>':'';
+  el.style.display=ex?'block':'none';
+}
+function btRellenarCH(auto){
+  if(!BT.p||!BT.p.id) return toast('Elige primero la persona');
+  var sem=btSetmanes(BT.anio,BT.mes), desde=btIso(+BT.anio,+BT.mes,1), hasta=btIso(+BT.anio,+BT.mes,new Date(+BT.anio,+BT.mes,0).getDate());
+  var est=document.getElementById('bt-estado'); est.textContent='Leyendo horas de CleanHours…';
+  accRpc('nom_horas_mes',btCred({p_id:BT.p.id,p_desde:desde,p_hasta:hasta})).then(function(r){
+    var dias=(r&&r.dias)||{}, pend=0, con=0;
+    sem.forEach(function(s){s.forEach(function(d){
+      if(d.fuera) return; var x=dias[d.iso], o=BT.dias[d.iso];
+      o.h=x&&+x.horas>0?btH(+x.horas):'FS'; o.x=''; if(x&&+x.horas>0)con++;
+      o.pend=x?+x.pendientes:0; if(o.pend)pend++;
+    });});
+    BT.avisoCH='Horas leídas de CleanHours como «'+(r.nombre_cleanhours||BT.p.nombre)+'»: '+con+' días con horas.'+
+      (pend?' <b style="color:#B07D00">'+pend+' día(s) tienen registros sin confirmar</b> (marcados en naranja).':'');
+    est.textContent=''; btPintar();
+    if(!auto) toast('Calendario rellenado desde CleanHours');
+  },function(e){est.innerHTML='<span style="color:#C92A2A">No se pudieron leer las horas ('+btEsc(e.codigo)+').</span>';});
+}
+
+// ---------- Cálculo ----------
+function btTotales(){
+  var sem=btSetmanes(BT.anio,BT.mes), t={setm:[],n:0,x:0,fest:0,v:0};
+  if(document.getElementById('bt-sin-horas').checked){ t.setm=sem.map(function(){return {n:0,x:0};}); return t; }
+  sem.forEach(function(s){
+    var w={n:0,x:0};
+    s.forEach(function(d){
+      if(d.fuera) return; var o=BT.dias[d.iso]||{}; var h=btDiaNum(o.h), x=btNum(o.x);
+      w.n+=h; w.x+=x; if(o.fest)t.fest+=h+x; if(btCodi(o.h)==='V')t.v++;
+    });
+    w.n=btR2(w.n); w.x=btR2(w.x); t.setm.push(w); t.n+=w.n; t.x+=w.x;
+  });
+  t.n=btR2(t.n); t.x=btR2(t.x); t.fest=btR2(t.fest);
+  return t;
+}
+function btAuto(k,f,t){
+  var ph=btPreuHora(f), fijo=f.tipus!=='horas';
+  switch(k){
+    case 'sal': return {q:fijo?1:0,p:fijo?btR2(btNum(f.salari)):0};
+    case 'hor': return {q:fijo?0:t.n,p:ph};
+    case 'hx': return {q:t.x,p:btR2(ph*1.4)};
+    case 'noc': return {q:0,p:btR2(ph*0.2)};
+    case 'hxn': return {q:0,p:btR2(ph*1.68)};
+    case 'fest': return {q:t.fest,p:ph};
+    default: return {q:0,p:0};
+  }
+}
+function btCalc(){
+  var f=btFicha(), t=btTotales(), c={fixa:0,vari:0};
+  BT.conc.forEach(function(r){
+    var a=btAuto(r.k,f,t);
+    if(!r.mq&&!/^c/.test(r.k)) r.q=a.q;
+    if(!r.mp&&!/^c/.test(r.k)) r.p=a.p;
+    r.total=btR2(btNum(r.q)*btNum(r.p));
+    if(r.fixa)c.fixa+=r.total; else c.vari+=r.total;
+  });
+  c.fixa=btR2(c.fixa); c.vari=btR2(c.vari); c.brut=btR2(c.fixa+c.vari);
+  c.cass_pct=btNum(f.cass_pct); c.irpf_pct=btNum(f.irpf_pct);
+  c.cass=btR2(c.brut*c.cass_pct/100); c.irpf=btR2(c.brut*c.irpf_pct/100);
+  c.net=btR2(c.brut-c.cass-c.irpf);
+  c.altres=btR2(BT.altres.reduce(function(a,x){return a+btNum(x.imp);},0));
+  c.pagar=btR2(c.net+c.altres);
+  // vacaciones (días) y bolsa de horas
+  var prev=btAnterior(), pv=prev&&prev.datos&&prev.datos.vac, ph=prev&&prev.datos&&prev.datos.hb;
+  var auto={acum:pv?btNum(pv.saldo):0,gen:btR2(btNum(f.vac_any)/12),real:t.v};
+  c.vac={}; ['acum','gen','real'].forEach(function(k){c.vac[k]=BT.vac[k]!=null&&BT.vac[k]!==''?btNum(BT.vac[k]):auto[k];});
+  c.vac.saldo=btR2(c.vac.acum+c.vac.gen-c.vac.real); c.vacAuto=auto;
+  var autoH={acum:ph?btNum(ph.saldo):0,gen:0,real:0};
+  c.hb={}; ['acum','gen','real'].forEach(function(k){c.hb[k]=BT.hb[k]!=null&&BT.hb[k]!==''?btNum(BT.hb[k]):autoH[k];});
+  c.hb.saldo=btR2(c.hb.acum+c.hb.gen-c.hb.real); c.hbAuto=autoH;
+  c.t=t; c.f=f; c.ph=btPreuHora(f);
+  return c;
+}
+function btAnterior(){ // última nómina (butlletí) anterior a este periodo
+  if(!BT.p) return null; var clave=BT.anio+'-'+BT.mes;
+  return nominas.filter(function(n){return btMismo(n)&&n.formato==='butlleti'&&n.datos&&(n.anio+'-'+n.mes)<clave;})
+    .sort(function(a,b){return (b.anio+'-'+b.mes)<(a.anio+'-'+a.mes)?-1:1;})[0]||null;
+}
+
+// ---------- Pintar el formulario ----------
+function btPintar(){
+  if(!BT.anio) return;
+  var sem=btSetmanes(BT.anio,BT.mes), L=['L','M','X','J','V','S','D'];
+  var h='<div class="bt-cal-wrap"><table class="bt-cal"><thead><tr><th></th>'+L.map(function(x){return '<th>'+x+'</th>';}).join('')+'<th class="bt-tot">Total</th><th class="bt-tot">N</th><th class="bt-tot">Extres</th></tr></thead>';
+  sem.forEach(function(s,i){
+    h+='<tbody class="bt-sem"><tr><th>Día</th>'+s.map(function(d){var o=BT.dias[d.iso];
+      return '<td class="bt-d'+(d.fuera?' fuera':'')+(o.fest?' fest':'')+'">'+(d.fuera?d.d:'<button type="button" onclick="btFest(\''+d.iso+'\')" title="Marcar o quitar festivo">'+d.d+(o.fest?'<small>FESTIU</small>':'')+'</button>')+'</td>';}).join('')+
+      '<td class="bt-tot" id="bt-wt-'+i+'" rowspan="3"></td><td class="bt-tot" id="bt-wn-'+i+'" rowspan="3"></td><td class="bt-tot" id="bt-wx-'+i+'" rowspan="3"></td></tr>';
+    ['h','x'].forEach(function(c){
+      h+='<tr><th>'+(c==='h'?'Horas':'Extras')+'</th>'+s.map(function(d){var o=BT.dias[d.iso];
+        if(d.fuera) return '<td class="fuera"></td>';
+        return '<td'+(c==='h'&&o.pend?' class="pend" title="Tiene registros sin confirmar en CleanHours"':'')+'><input class="bt-in" data-iso="'+d.iso+'" data-c="'+c+'" value="'+btEsc(o[c])+'" '+(c==='h'?'list="bt-codis"':'inputmode="decimal"')+' autocomplete="off"></td>';}).join('')+'</tr>';
+    });
+    h+='</tbody>';
+  });
+  h+='</table></div><datalist id="bt-codis">'+BT_CODIS.map(function(c){return '<option value="'+c+'">';}).join('')+'</datalist>';
+  document.getElementById('bt-cal').innerHTML=h;
+  document.getElementById('bt-ch-aviso').innerHTML=BT.avisoCH;
+  // conceptos
+  var ch='';
+  BT.conc.forEach(function(r,i){
+    var cus=/^c/.test(r.k);
+    if(i===2) ch+='<tr class="bt-sub"><td colspan="5">Part variable</td></tr>';
+    ch+='<tr><td>'+(cus?'<input class="bt-ci bt-ct" data-i="'+i+'" data-f="t" value="'+btEsc(r.t)+'" placeholder="Nombre del concepto">':btEsc(r.t))+'</td>'+
+      '<td><input class="bt-ci num" data-i="'+i+'" data-f="q" inputmode="decimal"></td>'+
+      '<td><input class="bt-ci num" data-i="'+i+'" data-f="p" inputmode="decimal"></td>'+
+      '<td class="num" id="bt-ct-'+i+'"></td><td id="bt-cr-'+i+'">'+(cus?'<button type="button" class="bt-x" onclick="btQuitarConc('+i+')" title="Quitar">×</button>':(r.mq||r.mp?'<button type="button" class="bt-x" onclick="btAutoConc('+i+')" title="Volver al valor automático">↺</button>':''))+'</td></tr>';
+  });
+  document.getElementById('bt-conc').innerHTML=ch;
+  document.getElementById('bt-altres').innerHTML=BT.altres.map(function(a,i){
+    return '<div class="bt-altra"><input class="bt-ai" data-i="'+i+'" data-f="t" value="'+btEsc(a.t)+'" placeholder="Anticipo, material…"><input class="bt-ai num" data-i="'+i+'" data-f="imp" value="'+btEsc(a.imp)+'" inputmode="decimal" placeholder="-50,00"><button type="button" class="bt-x" onclick="btQuitarAltra('+i+')">×</button></div>';}).join('')||'<div style="font-size:12px;color:var(--text2)">Ninguna.</div>';
+  ['acum','gen','real'].forEach(function(k){
+    document.getElementById('bt-vac-'+k).value=BT.vac[k]!=null?BT.vac[k]:'';
+    document.getElementById('bt-hb-'+k).value=BT.hb[k]!=null?BT.hb[k]:'';
+  });
+  btActualizar(true);
+}
+function btActualizar(todo){
+  var c=btCalc(), $=function(id){return document.getElementById(id);};
+  c.t.setm.forEach(function(w,i){ if($('bt-wt-'+i)){$('bt-wt-'+i).textContent=btH(w.n+w.x);$('bt-wn-'+i).textContent=btH(w.n);$('bt-wx-'+i).textContent=btH(w.x);} });
+  $('bt-mes-tot').innerHTML='Mes: <b>'+btH(c.t.n)+' h</b> normales · <b>'+btH(c.t.x)+' h</b> extra · <b>'+btH(c.t.fest)+' h</b> en festivo · <b>'+c.t.v+'</b> día(s) de vacaciones'+
+    ' · Precio hora: <b>'+btE(c.ph)+' €</b>';
+  BT.conc.forEach(function(r,i){
+    ['q','p'].forEach(function(k){var el=document.querySelector('.bt-ci[data-i="'+i+'"][data-f="'+k+'"]');
+      if(el&&(todo||!r['m'+k])&&document.activeElement!==el) el.value=r[k]===''||r[k]==null?'':String(btR2(btNum(r[k]))).replace('.',',');});
+    if($('bt-ct-'+i)) $('bt-ct-'+i).textContent=btE(r.total)+' €';
+  });
+  $('bt-r-fixa').textContent=btE(c.fixa)+' €'; $('bt-r-var').textContent=btE(c.vari)+' €'; $('bt-r-brut').textContent=btE(c.brut)+' €';
+  $('bt-r-cass').textContent='-'+btE(c.cass)+' €'; $('bt-r-irpf').textContent=(c.irpf?'-':'')+btE(c.irpf)+' €'; $('bt-r-cass').textContent=(c.cass?'-':'')+btE(c.cass)+' €';
+  $('bt-r-net').textContent=btE(c.net)+' €'; $('bt-r-altres').textContent=btE(c.altres)+' €';
+  $('bt-sum').innerHTML='<span>Bruto <b>'+btE(c.brut)+' €</b></span><span>Neto <b>'+btE(c.net)+' €</b></span><span class="pagar">A pagar <b>'+btE(c.pagar)+' €</b></span>';
+  ['acum','gen','real'].forEach(function(k){
+    var el=$('bt-vac-'+k); if(el&&document.activeElement!==el&&(BT.vac[k]==null||BT.vac[k]==='')) el.value=String(c.vacAuto[k]).replace('.',',');
+    var eh=$('bt-hb-'+k); if(eh&&document.activeElement!==eh&&(BT.hb[k]==null||BT.hb[k]==='')) eh.value=String(c.hbAuto[k]).replace('.',',');
+  });
+  $('bt-vac-saldo').textContent=btH(c.vac.saldo); $('bt-hb-saldo').textContent=btH(c.hb.saldo);
+  return c;
+}
+function btFest(iso){var o=BT.dias[iso]; o.fest=!o.fest; btPintar();}
+function btAddConc(){BT.conc.push({k:'c'+Date.now(),t:'',fixa:false,q:'1',p:'0',mq:true,mp:true}); btPintar();
+  var els=document.querySelectorAll('.bt-ct'); if(els.length) els[els.length-1].focus();}
+function btQuitarConc(i){BT.conc.splice(i,1); btPintar();}
+function btAutoConc(i){BT.conc[i].mq=false; BT.conc[i].mp=false; btPintar();}
+function btAddAltra(){BT.altres.push({t:'',imp:''}); btPintar();}
+function btQuitarAltra(i){BT.altres.splice(i,1); btPintar();}
+document.addEventListener('input',function(ev){
+  var t=ev.target; if(!t.closest||!t.closest('#panel-nom-emitir')) return;
+  if(t.classList.contains('bt-in')){BT.dias[t.getAttribute('data-iso')][t.getAttribute('data-c')]=t.value; return btActualizar();}
+  if(t.classList.contains('bt-ci')){var r=BT.conc[+t.getAttribute('data-i')],f=t.getAttribute('data-f'); r[f]=t.value; if(f!=='t')r['m'+f]=true; return btActualizar();}
+  if(t.classList.contains('bt-ai')){BT.altres[+t.getAttribute('data-i')][t.getAttribute('data-f')]=t.value; return btActualizar();}
+  if(/^bt-vac-/.test(t.id)){BT.vac[t.id.slice(7)]=t.value; return btActualizar();}
+  if(/^bt-hb-/.test(t.id)){BT.hb[t.id.slice(6)]=t.value; return btActualizar();}
+  if(/^bt-f-/.test(t.id)){ if(t.id==='bt-f-tipus')btTipus(); return btActualizar(true);}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target; if(!(t&&t.classList&&t.classList.contains('bt-ci')&&t.getAttribute('data-f')!=='t')) return;
+  var i=+t.getAttribute('data-i'), r=BT.conc[i], td=document.getElementById('bt-cr-'+i); // muestra el ↺ sin repintar (no se pierde el foco)
+  if(td&&!/^c/.test(r.k)) td.innerHTML=r.mq||r.mp?'<button type="button" class="bt-x" onclick="btAutoConc('+i+')" title="Volver al valor automático">↺</button>':'';
+});
+
+// ---------- Datos guardados (todo lo que hace falta para reimprimir igual) ----------
+function btDatos(){
+  var c=btCalc(), sem=btSetmanes(BT.anio,BT.mes);
+  var sin=btSinHoras();
+  return {v:1,sense_hores:sin,persona:BT.p?{id:BT.p.id||null,nombre:BT.p.nombre||c.f.nom_complet}:null,mes:BT.mes,anio:BT.anio,ficha:c.f,ph:c.ph,
+    setmanes:sin?null:sem.map(function(s,i){return {dies:s.map(function(d){var o=BT.dias[d.iso]||{};return {iso:d.iso,d:d.d,fuera:d.fuera,h:d.fuera?'':(btCodi(o.h)||String(o.h||'').trim()),x:d.fuera?'':(o.x||''),fest:!!o.fest};}),n:c.t.setm[i].n,x:c.t.setm[i].x};}),
+    tot:sin?{n:0,x:0}:{n:c.t.n,x:c.t.x},
+    conc:BT.conc.map(function(r){return {k:r.k,t:r.t,fixa:r.fixa,q:btR2(btNum(r.q)),p:btR2(btNum(r.p)),total:r.total,mq:r.mq,mp:r.mp};}),
+    fixa:c.fixa,vari:c.vari,brut:c.brut,cass_pct:c.cass_pct,cass:c.cass,irpf_pct:c.irpf_pct,irpf:c.irpf,net:c.net,
+    altres:BT.altres.filter(function(a){return a.t||btNum(a.imp);}).map(function(a){return {t:a.t,imp:btR2(btNum(a.imp))};}),altres_total:c.altres,pagar:c.pagar,
+    vac:c.vac,hb:c.hb,vacMan:BT.vac,hbMan:BT.hb,obs:document.getElementById('bt-obs').value.trim()};
+}
+function btAbrir(id){
+  var n=nominas.filter(function(x){return x.id===id;})[0]; if(!n||!n.datos) return toast('Esta nómina no se puede abrir en el editor');
+  if(document.getElementById('panel-nom-emitir').classList.contains('active')) return btAbrirDatos(n);
+  BT.abrir=n; showTab('nom-emitir');
+}
+function btAbrirDatos(n){
+  var d=n.datos; BT.p=(d.persona&&d.persona.id)?((BT.personas||[]).filter(function(p){return p.id===d.persona.id;})[0]||{id:d.persona.id,nombre:d.persona.nombre,nomina:{}}):{id:null,nombre:'',nomina:{}};
+  document.getElementById('bt-persona').value=BT.p.id||'__otra';
+  document.getElementById('bt-sin-horas').checked=!!d.sense_hores;
+  document.getElementById('bt-mes').value=d.mes; document.getElementById('bt-anio').value=d.anio;
+  BT.mes=d.mes; BT.anio=String(d.anio); BT.iniciado=true; BT.avisoCH='';
+  btPonerFicha(d.ficha||{},BT.p.id?BT.p:null);
+  BT.dias={}; btSetmanes(d.anio,d.mes).forEach(function(s){s.forEach(function(x){BT.dias[x.iso]={h:'',x:'',fest:false};});});
+  (d.setmanes||[]).forEach(function(s){s.dies.forEach(function(x){BT.dias[x.iso]={h:x.h,x:x.x,fest:x.fest};});});
+  BT.conc=d.conc.map(function(r){return {k:r.k,t:r.t,fixa:r.fixa,q:r.q,p:r.p,mq:true,mp:true};});
+  BT.altres=(d.altres||[]).map(function(a){return {t:a.t,imp:String(a.imp).replace('.',',')};});
+  BT.vac=Object.assign({},d.vacMan||{}); BT.hb=Object.assign({},d.hbMan||{});
+  document.getElementById('bt-obs').value=d.obs||'';
+  BT.editId=n.id; btModo(); btAvisoExistente(); btPintar();
+  document.getElementById('bt-estado').innerHTML='Editando la nómina emitida de '+BT_MESES[+d.mes]+' '+d.anio+'. Al generar se sustituye.';
+}
+
+// ---------- HTML del butlletí (A4 horizontal) ----------
+function btLogoSVG(){
+  return '<svg viewBox="0 0 300 92" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="92" fill="#EBD9CD"/>'+
+    '<g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="62,74 22,74 52,18 82,74 72,74"/><polyline points="40,74 56,47 66,62"/></g>'+
+    '<g fill="none" stroke="#777" stroke-width="1"><rect x="53.5" y="59" width="3.6" height="3.6"/><rect x="58.3" y="59" width="3.6" height="3.6"/><rect x="53.5" y="63.8" width="3.6" height="3.6"/><rect x="58.3" y="63.8" width="3.6" height="3.6"/></g>'+
+    '<text x="190" y="50" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="25" letter-spacing="9" fill="#6E6E6E">SERVAP</text>'+
+    '<text x="190" y="69" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="10.5" letter-spacing="5.5" fill="#7A7A7A">TURISTICS</text></svg>';
+}
+function btHTML(d){
+  var f=d.ficha||{}, E=function(n){return btE(n)+' €';}, H=btH, X=btEsc;
+  var css='*{box-sizing:border-box;margin:0;padding:0}@page{size:A4 landscape;margin:7mm}html,body{background:#fff}'+
+    'body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:8.6pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.hoja{width:283mm;height:194mm;display:flex;flex-direction:column;gap:3mm}'+
+    '.titol{background:#C9C9C9;border:1px solid #333;text-align:center;font-size:12pt;letter-spacing:.04em;padding:6px 0 3px;margin-top:2mm}'+
+    '.cos{display:flex;gap:5mm;flex:1}.esq{width:41%;display:flex;flex-direction:column}.dre{flex:1;display:flex;flex-direction:column}'+
+    'table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:1.6px 4px;font-weight:normal;text-align:left;height:13.5px}'+
+    '.g{background:#C9C9C9}.fosc{background:#8E8E8E;font-weight:bold}.r{text-align:right}.c{text-align:center}.b{font-weight:bold}'+
+    '.sl td{border:none}.cap td{border-top:none;border-bottom:none}.cap tr:first-child td{border-top:1px solid #333}.cap tr:last-child td{border-bottom:1px solid #333}'+
+    '.cap td:first-child{width:36%;border-right:none}.cap td:last-child{border-left:none}'+
+    '.top{display:flex;gap:4mm;align-items:flex-start}.periode{flex:1}.logo{width:44%;border:1px solid #333}.logo .img{height:17mm;background:#EBD9CD}.logo .dec{background:#C9C9C9;border-top:1px solid #333;text-align:center;font-size:7.5pt;padding:1px}'+
+    '.llegenda{font-size:6.6pt;line-height:1.45;margin:1.5mm 0 1.5mm}.empresa{font-size:6.4pt;color:#444;text-align:center;padding:1px 2px}'+
+    '.set{display:flex;gap:4mm;margin-bottom:1.6mm;align-items:flex-start}.set .dies{flex:1;table-layout:fixed}.set .dies col.c0{width:12%}.set .dies td{text-align:center;height:12px;font-size:7.6pt}.set .dies td:first-child{text-align:left;width:11%}'+
+    '.set .tw{width:33%}.set .tw td,.set .tw th{text-align:center;font-size:7.4pt}.set .tw th{background:#C9C9C9}'+
+    '.fs{font-size:6.8pt}.fest{font-weight:bold}.obs td{font-size:7.6pt;height:12px}'+
+    '.signa{height:20mm;font-size:8pt;padding-top:2mm}.pag td{font-size:8pt}';
+  var h='<!doctype html><html><head><meta charset="utf-8"><title>Nomina_'+X((d.persona&&d.persona.nombre||'').replace(/\s+/g,'_'))+'_'+d.anio+'-'+d.mes+'</title><style>'+css+'</style></head><body><div class="hoja">';
+  h+='<div class="titol">BUTLLETÍ DE SALARI'+(d.sense_hores?'':' I COMPTE D\'HORES')+'</div><div class="cos"><div class="esq">';
+  // capçalera
+  h+='<table class="cap"><tr class="g"><td>Num. CASS Assalariat</td><td>'+X(f.cass)+'</td></tr><tr class="g"><td>Nom i Cognoms</td><td class="b">'+X((f.nom_complet||'').toUpperCase())+'</td></tr>'+
+    '<tr><td>Càrrec</td><td>'+X((f.carrec||'').toUpperCase())+'</td></tr><tr><td>Codi C.N.O.</td><td>'+X(f.cno)+'</td></tr>'+
+    '<tr><td>ALTA CASS</td><td>'+X(btDataCat(f.alta))+'&nbsp;&nbsp;&nbsp;&nbsp;Baixa CASS&nbsp; '+X(btDataCat(f.baixa))+'</td></tr></table>';
+  // conceptes
+  h+='<table style="margin-top:3mm"><tr><td style="border:none;width:40%"></td><td style="width:19%">Quant.</td><td style="width:19%">Preu</td><td>TOTAL</td></tr>';
+  var fix=d.conc.filter(function(r){return r.fixa;}), vari=d.conc.filter(function(r){return !r.fixa;});
+  var fila=function(r){return '<tr><td>'+X(r.t)+'</td><td class="r">'+H(r.q)+'</td><td class="r">'+E(r.p)+'</td><td class="r">'+E(r.total)+'</td></tr>';};
+  fix.forEach(function(r){h+=fila(r);}); h+='<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>';
+  h+='<tr class="g"><td colspan="3">TOTAL PART FIXA</td><td class="r">'+E(d.fixa)+'</td></tr>';
+  vari.forEach(function(r){h+=fila(r);});
+  for(var i=vari.length;i<8;i++) h+='<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>';
+  h+='<tr class="g"><td colspan="3">TOTAL PART VARIABLE</td><td class="r">'+E(d.vari)+'</td></tr>';
+  h+='<tr class="fosc"><td colspan="3">SALARI BRUT</td><td class="r">'+E(d.brut)+'</td></tr>';
+  h+='<tr><td colspan="2">Deducc.CASS part assalariat classe A</td><td class="r">-'+btE(d.cass_pct)+'%</td><td class="r">-'+E(d.cass)+'</td></tr>';
+  h+='<tr><td colspan="2">Retenció I.R.P.F.</td><td class="r">'+btE(d.irpf_pct)+'%</td><td class="r">'+(d.irpf?'-':'')+E(d.irpf)+'</td></tr>';
+  h+='<tr class="fosc"><td colspan="3">SALARI NET</td><td class="r">'+E(d.net)+'</td></tr>';
+  if(d.altres&&d.altres.length) d.altres.forEach(function(a){h+='<tr><td colspan="3">'+X(a.t||'Altres')+'</td><td class="r">'+E(a.imp)+'</td></tr>';});
+  else h+='<tr><td colspan="3">Altres deduccions o sumes (acomptes, materials,..)</td><td class="r">'+E(0)+'</td></tr>';
+  h+='<tr class="fosc"><td colspan="3">A PAGAR</td><td class="r">'+E(d.pagar)+'</td></tr></table>';
+  h+='<div class="signa">Signatura Assalariat</div><div style="flex:1"></div>';
+  h+='<div style="font-size:8pt;font-weight:bold;margin-bottom:1mm">Pagament Nòmina :</div><table class="pag"><tr class="g"><td style="width:50%"></td><td class="c">Hores</td><td class="c">Vacances</td></tr>';
+  [['Acumulades','acum'],['Generades','gen'],['Realitzades','real'],['Saldo','saldo']].forEach(function(x){
+    h+='<tr><td class="r g">'+x[0]+' :</td><td class="c">'+H(d.hb[x[1]])+'</td><td class="c">'+H(d.vac[x[1]])+'</td></tr>';});
+  h+='</table></div><div class="dre">';
+  // període + logo
+  h+='<div class="top"><div class="periode"><table><tr><td colspan="2" class="g c" style="font-size:7.5pt">PERÍODE</td></tr><tr><td class="c">'+BT_MESOS[+d.mes].toUpperCase()+'</td><td class="c">'+X(d.anio)+'</td></tr></table>'+
+    '<div class="llegenda">BM baixa mèdica, AJ absència justificada, AI absència injustificada, V vacances<br>PR permís retribuït, PNR permís no retribuït, FS festa / descans, HN hores nocturnes</div></div>'+
+    '<div class="logo"><div class="img">'+btLogoSVG()+'</div><div class="empresa">'+X(BT_EMPRESA.adreca)+' · '+X(BT_EMPRESA.tel)+'</div><div class="dec">Num. Declarant: '+X(BT_EMPRESA.declarant)+'</div></div></div>';
+  // setmanes (sempre 6 blocs, com el model)
+  var L=['L','M','X','J','V','S','D'];
+  if(!d.sense_hores){
+  for(var s=0;s<6;s++){
+    var w=d.setmanes[s];
+    h+='<div class="set"><table class="dies"><col class="c0"><col><col><col><col><col><col><col>'+(s===0?'<tr><td style="border:none"></td>'+L.map(function(x){return '<td class="g">'+x+'</td>';}).join('')+'</tr>':'');
+    h+='<tr><td>DIES</td>'+(w?w.dies.map(function(x){return '<td class="b'+(x.fest&&!x.fuera?' fest':'')+'">'+(x.fuera?'':x.d+(x.fest?' <span class="fs">FESTIU</span>':''))+'</td>';}).join(''):'<td></td><td></td><td></td><td></td><td></td><td></td><td></td>')+'</tr>';
+    h+='<tr><td>Hores</td>'+(w?w.dies.map(function(x){return '<td class="fs">'+X(String(x.h).toUpperCase())+'</td>';}).join(''):'<td></td><td></td><td></td><td></td><td></td><td></td><td></td>')+'</tr>';
+    h+='<tr><td>Extres</td>'+(w?w.dies.map(function(x){return '<td class="fs">'+X(x.x)+'</td>';}).join(''):'<td></td><td></td><td></td><td></td><td></td><td></td><td></td>')+'</tr></table>';
+    h+='<table class="tw" style="margin-top:'+(s===0?'14.5px':'0')+'"><tr><th>Total Setm</th><th>Hores N</th><th>Hores Extres</th></tr><tr><td>'+(w?H(w.n+w.x):0)+'</td><td>'+(w?H(w.n):0)+'</td><td>'+(w?H(w.x):0)+'</td></tr></table></div>';
+  }
+  h+='<div class="set"><div class="dies" style="display:flex;justify-content:flex-end"><table style="width:62%"><tr><td style="white-space:nowrap">TOTAL HORES N MES</td><td class="r g b" style="width:28%">'+H(d.tot.n)+'</td></tr><tr><td style="white-space:nowrap">TOTAL HORES EXTRES</td><td class="r g b">'+H(d.tot.x)+'</td></tr></table></div>'+
+    '<table class="tw"><tr><th class="b">TOTAL Mes</th><th class="b">Hores N</th><th class="b">Hores Extres</th></tr><tr><td>'+H(d.tot.n+d.tot.x)+'</td><td>'+H(d.tot.n)+'</td><td>'+H(d.tot.x)+'</td></tr></table></div>';
+  }
+  var obs=(d.obs||'').split(/\n/); while(obs.length<3)obs.push('');
+  h+='<table class="obs" style="margin-top:1mm"><tr><td class="g" style="width:16%">OBSERVACIONS</td><td style="border-bottom:none"></td></tr>'+obs.map(function(o){return '<tr><td colspan="2">'+(X(o)||'&nbsp;')+'</td></tr>';}).join('')+'</table>';
+  h+='</div></div></div></body></html>';
+  return h;
+}
+function btDataCat(iso){if(!iso)return ''; var m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?m[3]+'/'+m[2]+'/'+m[1]:iso;}
+function btImprimir(w,html){
+  w.document.open(); w.document.write(html); w.document.close();
+  setTimeout(function(){try{w.focus();w.print();}catch(e){}},500);
+}
+
+// ---------- Vista previa, generar y guardar ----------
+function btVistaPrevia(){
+  if(!BT.anio) return;
+  var html=btHTML(btDatos()), m=document.getElementById('bt-prev');
+  if(!m){m=document.createElement('div');m.id='bt-prev';document.body.appendChild(m);}
+  m.innerHTML='<div class="bt-prev-fondo" onclick="if(event.target===this)btCerrarPrevia()"><div class="bt-prev-caja"><div class="bt-prev-cab"><b>Vista previa</b><button class="btn" onclick="btCerrarPrevia()">Cerrar</button></div><div class="bt-prev-esc"><iframe id="bt-prev-if"></iframe></div></div></div>';
+  var ifr=document.getElementById('bt-prev-if'); ifr.srcdoc=html;
+  var esc=function(){var cont=ifr.parentNode, s=Math.min(1,(cont.clientWidth-8)/1100); ifr.style.transform='scale('+s+')'; cont.style.height=(780*s+8)+'px';};
+  esc(); setTimeout(esc,50);
+}
+function btCerrarPrevia(){var m=document.getElementById('bt-prev'); if(m)m.innerHTML='';}
+function btValidar(){
+  if(!BT.p){toast('Elige la persona o «Otra persona»');return null;}
+  var d=btDatos();
+  if(!d.ficha.nom_complet){toast('Escribe el nombre y apellidos');document.getElementById('bt-f-nom_complet').focus();return null;}
+  if(d.brut<=0&&!confirm('El salario bruto es 0,00 €. ¿Generar igualmente?')) return null;
+  var malos=[]; if(!d.sense_hores) Object.keys(BT.dias).forEach(function(k){var v=String(BT.dias[k].h||'').trim(); if(v&&!btCodi(v)&&!/^[\d.,]+$/.test(v))malos.push(k.slice(8)+' ('+v+')');});
+  if(malos.length){toast('Revisa el calendario: '+malos.join(', ')+'. Usa horas o FS, V, BM, AJ, AI, PR, PNR');return null;}
+  return d;
+}
+async function btGuardar(d){
+  var ex=btExistente();
+  if(ex&&!confirm('Ya hay una nómina de '+btNom()+' de '+BT_MESES[+BT.mes]+' '+BT.anio+'. ¿Sustituirla por esta?')) return null;
+  var id=BT.editId||(ex?ex.id:null);
+  if(BT.p.id&&document.getElementById('bt-guardar-ficha').checked){
+    var fi={}; BT_FICHA.forEach(function(k){fi[k]=d.ficha[k]||'';});
+    try{ var nf=await accRpc('nom_guardar_ficha',btCred({p_id:BT.p.id,p_datos:fi})); BT.p.nomina=nf; }catch(e){toast('No se guardó la ficha ('+(e.codigo||'')+')');}
+  }
   try{
-    var r=await supa.from('nominas').upsert(obj,{onConflict:'id'});
-    if(r.error){toast('Error guardando nomina: '+r.error.message);return null;}
-    nominas.push(obj);
-    if(typeof logAudit==='function')logAudit('nomina_emitida',d.trabajador+' — '+d.mesNombre+' '+d.anio+' — '+fmt2(d.neto));
+    var r=await accRpc('nom_guardar',btCred({p_id:id,p_personal_id:BT.p.id||null,p_trabajador:d.ficha.nom_complet||BT.p.nombre,p_mes:BT.mes,p_anio:BT.anio,
+      p_bruto:d.brut,p_ss_pct:d.cass_pct,p_ss_monto:d.cass,p_otros:d.altres_total,p_neto:d.pagar,p_vacaciones:d.vac.gen,p_datos:d}));
+    var obj={id:r.id,personal_id:BT.p.id||null,trabajador:d.ficha.nom_complet||BT.p.nombre,mes:BT.mes,anio:BT.anio,bruto:d.brut,ss_pct:d.cass_pct,ss_monto:d.cass,
+      anticipo:0,otros_desc:-d.altres_total,neto:d.pagar,permiso:0,vacaciones:d.vac.gen,datos:d,formato:'butlleti',created_at:new Date().toISOString()};
+    nominas=nominas.filter(function(n){return n.id!==r.id;}); nominas.push(obj); BT.editId=r.id;
+    if(typeof logAudit==='function')logAudit('nomina_emitida',btNom()+' — '+BT_MESES[+BT.mes]+' '+BT.anio+' — '+btE(d.pagar)+' €');
+    btAvisoExistente();
     return obj;
-  }catch(e){toast('Error guardando nomina');return null;}
+  }catch(e){toast(/nom_guardar|404/.test(e.codigo||'')?'Falta ejecutar G_nominas.sql en Supabase':'Error guardando la nómina ('+(e.codigo||'')+')');return null;}
 }
-
 async function generarNominaPDF(){
-  var d=getNomFormData();
-  if(!d)return;
-  var saved=await saveNomina(d);
-  if(!saved){toast('No se pudo guardar el registro, pero se generara el PDF igualmente');}
-  var html=buildNominaHTML(d);
-  var w=window.open('','_blank');
-  w.document.write(html);
-  w.document.close();
-  setTimeout(function(){w.print();},400);
-  toast('Nomina generada — '+d.trabajador+' '+d.mesNombre+' '+d.anio);
+  var d=btValidar(); if(!d) return;
+  var w=window.open('','_blank'); if(w) w.document.write('<p style="font-family:Arial;padding:20px">Generando la nómina…</p>');
+  var ok=await btGuardar(d);
+  if(!ok){ if(w) w.close(); return; }
+  if(w) btImprimir(w,btHTML(d)); else toast('Permite las ventanas emergentes para ver el PDF');
+  toast('Nómina guardada — elige «Guardar como PDF» en la ventana de impresión');
 }
-
 async function enviarNominaEmail(){
-  var d=getNomFormData();
-  if(!d)return;
-  await saveNomina(d);
-  var cfg=getCfg();
-  var subject='Nomina '+d.mesNombre+' '+d.anio+' - '+d.trabajador;
-  var body='Adjunto la nomina correspondiente a '+d.mesNombre+' '+d.anio+'.\n\nSalario Neto a percibir: '+fmt2(d.neto)+'\n\nSaludos,\nServap Turistics';
-  // Genera el PDF para que el usuario lo adjunte manualmente, y abre el cliente de correo
-  var html=buildNominaHTML(d);
+  var d=btValidar(); if(!d) return;
   var w=window.open('','_blank');
-  w.document.write(html);
-  w.document.close();
-  setTimeout(function(){w.print();},400);
-  var mailto='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  setTimeout(function(){window.open(mailto,'_self');},600);
-  toast('PDF generado — adjunta el archivo guardado al correo');
+  var ok=await btGuardar(d); if(!ok){ if(w) w.close(); return; }
+  if(w) btImprimir(w,btHTML(d));
+  var subject='Nòmina '+BT_MESOS[+BT.mes]+' '+BT.anio+' - '+d.ficha.nom_complet;
+  var body='Adjunto la nómina de '+BT_MESES[+BT.mes]+' '+BT.anio+'.\n\nA pagar: '+btE(d.pagar)+' €\n\nSaludos,\nServap Turistics';
+  setTimeout(function(){window.open('mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body),'_self');},900);
+  toast('Guarda el PDF y adjúntalo al correo');
 }
 
 function renderNomHistorial(){
   var sel=document.getElementById('nom-h-trabajador');
   if(sel&&!sel.options.length){
     var cfg=getCfg();
-    sel.innerHTML='<option value="">Todas las trabajadoras</option>'+(cfg.workers||[]).map(function(w){return'<option>'+w+'</option>';}).join('');
+    var nn={}; nominas.forEach(function(n){if(n.trabajador)nn[n.trabajador]=1;});
+    sel.innerHTML='<option value="">Todas las trabajadoras</option>'+Object.keys(nn).sort().map(function(w){return'<option>'+btEsc(w)+'</option>';}).join('');
   }
   var fTrab=(document.getElementById('nom-h-trabajador')||{}).value||'';
   var fAnio=(document.getElementById('nom-h-anio')||{}).value||'';
@@ -5624,15 +6051,15 @@ function renderNomHistorial(){
   h+='<th style="padding:6px 8px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--text2);border-bottom:2px solid var(--border)">Trabajadora</th>';
   h+='<th style="padding:6px 8px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--text2);border-bottom:2px solid var(--border)">Periodo</th>';
   h+='<th style="padding:6px 8px;text-align:right;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--text2);border-bottom:2px solid var(--border)">Bruto</th>';
-  h+='<th style="padding:6px 8px;text-align:right;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--text2);border-bottom:2px solid var(--border)">Neto</th>';
+  h+='<th style="padding:6px 8px;text-align:right;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--text2);border-bottom:2px solid var(--border)">Neto / a pagar</th>';
   h+='<th style="padding:6px 8px;border-bottom:2px solid var(--border)"></th></tr></thead><tbody>';
   data.forEach(function(n){
     h+='<tr style="border-bottom:1px solid var(--border)">';
-    h+='<td style="padding:6px 8px;font-weight:600;color:#CBA6F7">'+n.trabajador+'</td>';
+    h+='<td style="padding:6px 8px;font-weight:600;color:#CBA6F7">'+btEsc(n.trabajador)+'</td>';
     h+='<td style="padding:6px 8px">'+(meses[parseInt(n.mes)]||n.mes)+' '+n.anio+'</td>';
     h+='<td style="padding:6px 8px;text-align:right;font-family:\'DM Mono\',monospace">'+fmt2(n.bruto)+'</td>';
     h+='<td style="padding:6px 8px;text-align:right;font-family:\'DM Mono\',monospace;font-weight:700;color:var(--primary)">'+fmt2(n.neto)+'</td>';
-    h+='<td style="padding:6px 8px;text-align:right"><button style="background:none;border:none;cursor:pointer;font-size:16px" title="Reimprimir" onclick="reprintNomina('+n.id+')">&#128438;</button></td>';
+    h+='<td style="padding:6px 8px;text-align:right;white-space:nowrap">'+(n.formato==='butlleti'&&n.datos?'<button style="background:none;border:none;cursor:pointer;font-size:15px" title="Abrir para corregir" onclick="btAbrir('+n.id+')">&#9998;</button>':'')+'<button style="background:none;border:none;cursor:pointer;font-size:16px" title="Reimprimir" onclick="reprintNomina('+n.id+')">&#128438;</button></td>';
     h+='</tr>';
   });
   h+='</tbody></table>';
@@ -5642,6 +6069,7 @@ function renderNomHistorial(){
 function reprintNomina(id){
   var n=nominas.find(function(x){return x.id===id;});
   if(!n){toast('Nomina no encontrada');return;}
+  if(n.formato==='butlleti'&&n.datos){var wb=window.open('','_blank'); if(wb) btImprimir(wb,btHTML(n.datos)); return;}
   var meses=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   var ultimoDia=new Date(n.anio,parseInt(n.mes),0).getDate();
   var d={
