@@ -1592,7 +1592,7 @@ function showTab(name){
   if(name==='config'){renderConfig();renderHistorial();}
   if(name==='calendario'){calBuildSelects();renderCal();}
   if(name==='informe')   initInforme();
-  if(name==='planning'){loadReservas().then(function(){ setTimeout(function(){ renderPlanning(); mostrarAlertas(false); }, 100); });}
+  if(name==='planning'){loadReservas().then(cargarPlanLimpiezas).then(function(){ setTimeout(function(){ renderPlanning(); mostrarAlertas(false); }, 100); });}
   if(name==='reservas-lista'){loadReservas().then(function(){ setTimeout(renderReservas, 100); });}
   if(name==='reservas-inf'){loadReservas().then(function(){ setTimeout(renderInformeReservas, 100); });}
   if(name==='svc-registro') initSvcRegistro();
@@ -4352,6 +4352,64 @@ function renderReservas(){
   tb.innerHTML=h;
 }
 
+//=== DÍAS MARCADOS COMO LIMPIO (Planning) ===================================
+var planLimp={}, planLimpOk=null;
+function planYmd(d){return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();}
+async function cargarPlanLimpiezas(){
+  if(!supa) return;
+  var desde=new Date(); desde.setDate(desde.getDate()-180);
+  try{
+    var r=await supa.from('plan_limpiezas').select('*').gte('fecha',planYmd(desde)).limit(10000);
+    if(r.error){ planLimpOk=false; console.warn('plan_limpiezas:',r.error); return; }
+    planLimpOk=true; planLimp={}; (r.data||[]).forEach(function(x){ planLimp[x.piso+'|'+x.fecha]=x; });
+  }catch(e){ planLimpOk=false; }
+}
+function limpDia(piso,f){return planLimp[piso+'|'+f]||null;}
+function limpDiaIcono(x,px){
+  return '<span title="'+planEscHtml('Limpio · '+fmtDate(x.fecha)+(x.por?' · '+x.por:''))+'" style="pointer-events:none;width:'+px+'px;height:'+px+'px;border-radius:50%;background:#fff;border:2px solid #16A34A;display:inline-flex;align-items:center;justify-content:center;font-size:'+Math.round(px*0.6)+'px;line-height:1;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.18)">🧹</span>';
+}
+function planJsStr(v){return planEscHtml(String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));}
+function planCeldaCerrar(){var m=document.getElementById('plan-celda-menu'); if(m) m.remove(); document.removeEventListener('click',planCeldaFuera,true);}
+function planCeldaFuera(e){var m=document.getElementById('plan-celda-menu'); if(m&&!m.contains(e.target)) planCeldaCerrar();}
+function planCelda(ev,piso,fecha){
+  if(ev) ev.stopPropagation(); planCeldaCerrar();
+  var x=limpDia(piso,fecha), bs='display:block;width:100%;text-align:left;height:44px;padding:0 14px;border:none;border-top:1px solid #F1F2F6;background:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;color:#1A1D27';
+  var h='<div style="padding:12px 14px 10px 14px"><div style="font-size:15px;font-weight:700">'+planEscHtml(piso)+'</div><div style="font-size:12px;color:#5B6275">'+fmtDate(fecha)+'</div>';
+  if(x) h+='<div style="margin-top:8px;font-size:12px;color:#15803D;font-weight:600">🧹 Marcado limpio por '+planEscHtml(x.por||'?')+' ('+planEscHtml(limpIniciales(x.por))+') · '+planEscHtml(limpFechaHora(x.en))+'</div>';
+  if(planLimpOk===false) h+='<div style="margin-top:8px;font-size:12px;color:#B91C1C">Para marcar días limpios falta ejecutar I_limpieza_dias.sql en Supabase.</div>';
+  h+='</div>';
+  if(x) h+='<button style="'+bs+';color:#B91C1C" onclick="planQuitarLimpio(\''+planJsStr(piso)+'\',\''+fecha+'\')">Quitar «limpio»</button>';
+  else if(planLimpOk!==false) h+='<button style="'+bs+';color:#15803D" onclick="planMarcarLimpio(\''+planJsStr(piso)+'\',\''+fecha+'\')">🧹 Marcar limpio este día</button>';
+  h+='<button style="'+bs+'" onclick="planCeldaCerrar();planNuevaReserva(\''+planJsStr(piso)+'\',\''+fecha+'\')">+ Nueva reserva</button>';
+  var m=document.createElement('div'); m.id='plan-celda-menu';
+  m.setAttribute('style','position:fixed;z-index:3600;width:250px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(20,22,33,.28);overflow:hidden;border:1px solid #E2E5ED');
+  m.innerHTML=h; document.body.appendChild(m);
+  var cx=ev&&ev.clientX!=null?ev.clientX:innerWidth/2, cy=ev&&ev.clientY!=null?ev.clientY:innerHeight/2, r=m.getBoundingClientRect();
+  m.style.left=Math.max(8,Math.min(cx-20,innerWidth-r.width-8))+'px'; m.style.top=Math.max(8,Math.min(cy+10,innerHeight-r.height-8))+'px';
+  setTimeout(function(){document.addEventListener('click',planCeldaFuera,true);},0);
+}
+async function planMarcarLimpio(piso,fecha){
+  var nombre=currentUser?(currentUser.name||currentUser.nombre||currentUser.username):'';
+  var r=await supa.from('plan_limpiezas').insert({piso:piso,fecha:fecha,por:nombre||'?'}).select();
+  if(r.error&&r.error.code!=='23505'){ console.error(r.error); toast(/plan_limpiezas/.test(r.error.message||'')?'Falta ejecutar I_limpieza_dias.sql en Supabase':'Error: '+r.error.message); return; }
+  if(r.data&&r.data[0]) planLimp[piso+'|'+fecha]=r.data[0]; else await cargarPlanLimpiezas();
+  planCeldaCerrar(); toast('🧹 '+piso+' marcado limpio el '+fmtDate(fecha)); renderPlanning();
+}
+async function planQuitarLimpio(piso,fecha){
+  var x=limpDia(piso,fecha); if(!x) return planCeldaCerrar();
+  if(!confirm('¿Quitar «limpio» de '+piso+' el '+fmtDate(fecha)+'?')) return;
+  var r=await supa.from('plan_limpiezas').delete().eq('id',x.id);
+  if(r.error){ toast('Error: '+r.error.message); return; }
+  delete planLimp[piso+'|'+fecha]; planCeldaCerrar(); toast('Quitado'); renderPlanning();
+}
+function limpMarcaPrevia(r){ // último día marcado limpio entre la reserva anterior y esta
+  if(!r||!r.fecha_entrada) return null;
+  var prev=''; (reservas||[]).forEach(function(o){ if(o.id!==r.id&&o.piso===r.piso&&o.fecha_salida&&o.fecha_salida<=r.fecha_entrada&&o.fecha_salida>prev) prev=o.fecha_salida; });
+  var mejor=null;
+  Object.keys(planLimp).forEach(function(k){ var x=planLimp[k]; if(x.piso===r.piso&&x.fecha>=prev&&x.fecha<=r.fecha_entrada&&(!mejor||x.fecha>mejor.fecha)) mejor=x; });
+  return mejor;
+}
+
 //=== LIMPIEZA CONFIRMADA ====================================================
 var LIMP_DOC_PISOS=['MADRIU 45','DOLSA 3','MORERA 5C','SAPPORO 20','CHAMOIS 47'];   // documentos y ROAT
 var LIMP_INSTR_PISOS=['MADRIU 45','DOLSA 3','MORERA 5C','SAPPORO 20'];             // instrucciones de acceso
@@ -4361,6 +4419,8 @@ function limpFechaHora(iso){var d=new Date(iso); if(isNaN(d))return ''; var z=fu
 function checklistItems(r){
   var n=limpPisoNorm(r.piso), doc=LIMP_DOC_PISOS.indexOf(n)>=0, ins=LIMP_INSTR_PISOS.indexOf(n)>=0;
   var it=[{key:'limpieza_ok',label:'Limpieza del piso confirmada',desc:r.limpieza_ok?'Marcada por '+(r.limpieza_por||'?')+(r.limpieza_en?' · '+limpFechaHora(r.limpieza_en):''):'Piso limpio y listo para la llegada',val:!!r.limpieza_ok,ini:r.limpieza_ok?limpIniciales(r.limpieza_por):''}];
+  var mp=!r.limpieza_ok&&limpMarcaPrevia(r);
+  if(mp){ it[0].desc='🧹 En el Planning: limpio el '+fmtDate(mp.fecha)+' por '+(mp.por||'?')+' ('+limpIniciales(mp.por)+'). Pulsa para confirmarlo en esta reserva.'; it[0].pista=true; }
   if(doc) it.push({key:'doc_recibido',label:'Documentos de identidad recibidos',desc:'Email a roatservap@gmail.com',val:!!r.doc_recibido});
   if(ins) it.push({key:'instrucciones_enviadas',label:'Instrucciones de acceso enviadas',desc:'Enviado al huesped',val:!!r.instrucciones_enviadas});
   if(doc) it.push({key:'roat_registrado',label:'Registro en ROAT',desc:'Portal gobierno andorrano',val:!!r.roat_registrado});
@@ -4668,7 +4728,8 @@ function renderPlanning(){
       var isSat=dow===6; var isSun=dow===0;
       var bg=isToday?'#D9E4FF':(enSel(ds)?'#FFF3DC':(isSat||isSun?'#E7E9EF':'#F5F6F9'));
       var pisoEsc=piso.replace(/'/g,"\\'");
-      cellsH+='<div onclick="planNuevaReserva(\''+pisoEsc+'\',\''+ds+'\')" title="Nueva reserva — '+piso+' '+d+'/'+(planMonth+1)+'" style="width:'+cellW+'px;flex-shrink:0;height:100%;background:'+bg+';border-left:1px solid #B8BFCF;cursor:pointer"></div>';
+      var lmp=limpDia(piso,ds);
+      cellsH+='<div onclick="planCelda(event,\''+planJsStr(piso)+'\',\''+ds+'\')" title="'+planEscHtml(piso+' '+d+'/'+(planMonth+1)+' — nueva reserva o marcar limpio')+'" style="width:'+cellW+'px;flex-shrink:0;height:100%;background:'+bg+';border-left:1px solid #B8BFCF;cursor:pointer;display:flex;align-items:center;justify-content:center">'+(lmp?limpDiaIcono(lmp,Math.min(22,cellW-6)):'')+'</div>';
     }
     cellsH+='</div>';
     h+=cellsH;
@@ -4893,7 +4954,7 @@ function renderPlanMobile(){
   var dows=['DO','LU','MA','MI','JU','VI','SA'];
   var g='<div style="position:relative;width:'+(labelW+n*cellW)+'px">';
   g+='<div style="display:flex;position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #D5DAE4"><div style="width:'+labelW+'px;flex-shrink:0;position:sticky;left:0;z-index:6;background:#fff"></div>';
-  var cells='';
+  var cells='', celdasM=[];
   for(var i=0;i<n;i++){
     var dd=new Date(d0); dd.setDate(dd.getDate()+i);
     var w=dd.getDay(), isT=(pmYmd(dd)===hoyY), we=(w===0||w===6);
@@ -4901,6 +4962,7 @@ function renderPlanMobile(){
     var bl=dia1?'#9CA3B8':'#EEF0F4';
     g+='<div style="width:'+cellW+'px;flex-shrink:0;text-align:center;padding:5px 0;border-left:1px solid '+bl+';color:'+(isT?'#fff':(w===0?'#D32F2F':'#5B6275'))+';'+(isT?'background:var(--primary);border-radius:6px 6px 0 0;':'')+'"><div style="font-size:9px;font-weight:'+(dia1?'800':'600')+'">'+(dia1?mesA:dows[w])+'</div><div style="font-size:13px;font-weight:700">'+dd.getDate()+'</div></div>';
     cells+='<div style="width:'+cellW+'px;flex-shrink:0;height:'+rowH+'px;border-left:1px solid '+bl+';background:'+(isT?'#E8EFFF':(we?'#F6F7FA':'#fff'))+'"></div>';
+    celdasM.push({iso:pmYmd(dd),st:'width:'+cellW+'px;flex-shrink:0;height:'+rowH+'px;border-left:1px solid '+bl+';background:'+(isT?'#E8EFFF':(we?'#F6F7FA':'#fff'))});
   }
   g+='</div>';
   // Incluye las que salen hoy (se dibujan hasta las 10:00 de hoy)
@@ -4916,7 +4978,8 @@ function renderPlanMobile(){
     pisos.forEach(function(p){
       filas++;
       g+='<div style="display:flex;height:'+rowH+'px;border-bottom:1px solid #F1F2F6;position:relative">';
-      g+='<div style="width:'+labelW+'px;flex-shrink:0;font-size:11px;font-weight:600;line-height:1.1;padding:0 8px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden;position:sticky;left:0;z-index:3;background:'+(planMob.todo?'rgba(255,255,255,0.92)':'#fff')+'">'+planEscHtml(p)+'</div>'+cells;
+      g+='<div style="width:'+labelW+'px;flex-shrink:0;font-size:11px;font-weight:600;line-height:1.1;padding:0 8px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden;position:sticky;left:0;z-index:3;background:'+(planMob.todo?'rgba(255,255,255,0.92)':'#fff')+'">'+planEscHtml(p)+'</div>'+celdasM.map(function(c){ var lm=limpDia(p,c.iso);
+        return '<div onclick="planCelda(event,\''+planJsStr(p)+'\',\''+c.iso+'\')" style="'+c.st+';cursor:pointer;display:flex;align-items:center;justify-content:center">'+(lm?limpDiaIcono(lm,20):'')+'</div>'; }).join('');
       rs.filter(function(r){ return r.piso===p; }).forEach(function(r){
         var a=r.fecha_entrada.split('-').map(Number), e=r.fecha_salida.split('-').map(Number);
         var di=Math.round((new Date(a[0],a[1]-1,a[2])-d0)/86400000), de=Math.round((new Date(e[0],e[1]-1,e[2])-d0)/86400000);
@@ -4950,8 +5013,8 @@ function pmClose(){ planMob.sheet=''; pmPintarHoja(); }
 function pmSheetHtml(L, base){
   var k=planMob.sheet;
   var cfg={
-    sal:{list:L.sal,t:'Salidas · limpiar',c:'#B45309',f:'fecha_salida',hora:function(){return '10:00';},det:function(r){return (r.nombre_huesped||'');}},
-    ent:{list:L.ent,t:'Entradas',c:'#15803D',f:'fecha_entrada',hora:function(r){return r.hora_llegada||'16:00';},det:function(r){return (r.personas?r.personas+' pers · ':'')+(r.nombre_huesped||'');}},
+    sal:{list:L.sal,t:'Salidas · limpiar',c:'#B45309',f:'fecha_salida',hora:function(){return '';},det:function(r){return (r.nombre_huesped||'');}},
+    ent:{list:L.ent,t:'Entradas',c:'#15803D',f:'fecha_entrada',hora:function(){return '';},det:function(r){return (r.personas?r.personas+' pers · ':'')+(r.nombre_huesped||'');}},
     ocu:{list:L.ocu,t:'Ocupados',c:'#2F5FDF',hora:function(){return '';},det:function(r){var e=r.fecha_salida.split('-');return (r.nombre_huesped||'')+' · sale el '+e[2]+'/'+e[1];}}
   }[k];
   if(!cfg) return '';
@@ -6247,7 +6310,7 @@ function reprintNomina(id){
 
 //=== ACCESOS: acciones que cambian o borran datos =============================
 var ACC_ESCRITURA_GESTION=['calAdd','dispAdd','cfgAddAdmin','cfgAddPiso','cfgAddWorker','confPrev','confRec','rejRec','editRec','saveEditRec',
-  'editReserva','editReservaFromChecklist','marcarLimpieza','saveReserva','marcarAlertaHecha','openNuevaReserva','planNuevaReserva','planCfgAddPiso','planCfgAddSector',
+  'editReserva','editReservaFromChecklist','marcarLimpieza','planMarcarLimpio','planQuitarLimpio','saveReserva','marcarAlertaHecha','openNuevaReserva','planNuevaReserva','planCfgAddPiso','planCfgAddSector',
   'submitAdmin','submitWorker','toggleSvcEstado','saveSvcRealizado','processWAChat','confirmWAImport','toggleCheck','cfgAddUser'];
 var ACC_BORRAR_GESTION=['calDel','dispDel','delRec','deleteReserva','deleteSvcRealizado'];
 var ACC_ESCRITURA_NOMINAS=['generarNominaPDF','enviarNominaEmail'];

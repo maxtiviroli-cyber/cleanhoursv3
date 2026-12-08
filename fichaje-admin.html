@@ -144,6 +144,7 @@ table.hor th:first-child,table.hor td:first-child{text-align:left;position:stick
 table.hor td{padding:4px;border-bottom:1px solid #232336;vertical-align:top}
 table.hor td.nom{padding:8px 10px;min-width:170px}
 table.hor td.nom b{display:block;font-size:14px}
+table.hor td.tot .ext{font-size:12px;color:var(--peach);margin-top:3px}
 table.hor td.tot{font-family:var(--mono);color:var(--yellow);text-align:right;padding:8px 10px;white-space:nowrap}
 .celda{width:100%;min-height:62px;border-radius:9px;border:1px solid var(--s0);background:var(--base);padding:6px 7px;text-align:left;display:flex;flex-direction:column;gap:3px}
 .celda.edit:hover{border-color:var(--mauve)}
@@ -322,6 +323,11 @@ function h(s) {
 }
 function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
 function r2(n) { return Math.round(n * 100) / 100; }
+function fmtHM(n) { // 7,52 → «7 h 31 min»
+  var m = Math.round(num(n) * 60), neg = m < 0; m = Math.abs(m);
+  var t = m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+  return (neg ? '−' : '') + t;
+}
 function fmtH(n) { return num(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' h'; }
 function partes(ms) {
   var o = {};
@@ -615,7 +621,7 @@ function pintarTramos() {
       var tot = validos.reduce(function (s, t) { return s + num(t.horas); }, 0);
       html += '<tr class="sub"><td colspan="8">Total del día · ' + h(grupo[0].personal) + ' · ' +
         validos.map(function (t) { return fmtHora(t.entrada_ts) + '–' + fmtHora(t.salida_ts); }).join(' + ') +
-        ' = <b>' + fmtH(r2(tot)) + '</b></td></tr>';
+        ' = <b>' + fmtHM(r2(tot)) + '</b></td></tr>';
     }
     i = j;
   }
@@ -646,7 +652,7 @@ function filaTramo(t) {
   acc += ' <a class="btn peq" href="' + mapa(t.entrada_lat, t.entrada_lng) + '" target="_blank" rel="noopener" title="Ver en el mapa dónde fichó la entrada">Mapa</a>';
   return '<tr><td class="c-fecha">' + fmtFecha(t.fecha) + '</td><td class="c-pers">' + h(t.personal) + '</td>' +
     '<td class="c-hora">' + fmtHora(t.entrada_ts) + '</td><td class="c-hora">' + (t.salida_ts ? fmtHora(t.salida_ts) : '<span style="color:var(--blue)">en curso</span>') + '</td>' +
-    '<td class="c-h">' + (t.horas != null ? fmtH(t.horas) : '—') + '</td>' +
+    '<td class="c-h">' + (t.horas != null ? fmtHM(t.horas) : '—') + '</td>' +
     '<td>' + lug + marcas + '</td><td><span class="bd ' + est[0] + '">' + est[1] + '</span></td><td class="acc">' + acc + '</td></tr>';
 }
 function horarioPiezas(entIso, salIso, horas) {
@@ -744,7 +750,7 @@ function abrirReparto(t) {
     return i === n - 1 ? r2(total - base * (n - 1)) : base;
   });
   abrirModal('<h2>Repartir horas</h2><p class="sub">' + h(t.personal) + ' · ' + fmtFecha(t.fecha) + ' · ' +
-    fmtHora(t.entrada_ts) + '–' + fmtHora(t.salida_ts) + ' · <b>' + fmtH(total) + '</b><br>Indica cuántas horas corresponden a cada piso.</p>' +
+    fmtHora(t.entrada_ts) + '–' + fmtHora(t.salida_ts) + ' · <b>' + fmtHM(total) + '</b><br>Indica cuántas horas corresponden a cada piso.</p>' +
     '<div id="rep-lista">' + t.lugares.map(function (l, i) {
       return '<div class="rep-fila"><span class="n">' + h(l.nombre) + ' ' + badgeZona(l) + '</span>' +
         '<button class="mv" data-mv="-1" title="Subir">↑</button><button class="mv" data-mv="1" title="Bajar">↓</button>' +
@@ -1121,11 +1127,12 @@ function pintarHorarios() {
     return '<th class="' + (f === hoy ? 'hoy' : '') + '">' + DSEM[i] + ' ' + f.slice(8, 10) + '/' + f.slice(5, 7) + '</th>';
   }).join('') + '<th style="text-align:right">Previsto</th></tr></thead><tbody>';
   d.personas.forEach(function (p) {
-    var tot = 0;
+    var tot = 0, fich = 0, hayF = false;
     html += '<tr><td class="nom"><b>' + h(p.nombre) + '</b>' + (p.controla_horario ? '<span class="bd azul" title="Se compara con lo fichado">control</span> ' : '') +
       (p.indica_disponibilidad ? (p.disp && p.disp.completa ? '<span class="bd verde">disp. ✓</span>' : '<span class="bd amar">disp. falta</span>') : '') + '</td>';
     dias.forEach(function (f) {
       var t = T[p.id + f], x = p.indica_disponibilidad ? D[p.id + f] : null, fi = F[p.id + f];
+      if (fi != null) { fich += fi; hayF = true; }
       if (t && t.tipo === 'trabajo') tot += t.minutos;
       var tu = !t ? '<span class="tu vacia">' + (edit ? '+' : '—') + '</span>'
         : t.tipo === 'trabajo' ? '<span class="tu">' + tramosTurno(t).map(function (z) { return z[0] + '–' + z[1]; }).join('<br>') + '</span>'
@@ -1138,7 +1145,9 @@ function pintarHorarios() {
         (fi != null && f <= hoy ? '<span class="fi" title="Horas fichadas">fichado ' + hm(fi) + '</span>' : '') +
         (t && t.nota ? '<span class="fi" style="font-family:var(--sans)">📝 ' + h(t.nota) + '</span>' : '') + '</button></td>';
     });
-    html += '<td class="tot">' + (tot ? durH(tot) : '') + '</td></tr>';
+    var ext = fich - tot;
+    html += '<td class="tot"><div style="color:#fff">' + (tot ? durH(tot) : '') + '</div>' +
+      (tot && hayF ? '<div class="ext" title="Fichado ' + h(fmtHM(fich / 60)) + ' − previsto ' + h(fmtHM(tot / 60)) + '">' + (ext > 0 ? 'extra ' + fmtHM(ext / 60) : 'extra 0') + '</div>' : '') + '</td></tr>';
   });
   $('h-tabla').innerHTML = html + '</tbody></table>';
 }
