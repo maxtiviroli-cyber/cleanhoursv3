@@ -1067,6 +1067,7 @@ tbody tr:hover{background:#F8F9FC}
 
     <div class="bt-barra"><div id="bt-sum" class="bt-sum"></div>
       <div class="bt-acc"><button class="btn" style="background:var(--surface);border:1px solid var(--border);padding:10px 16px;font-size:13px" onclick="btVistaPrevia()">Vista previa</button>
+        <button class="btn" style="background:var(--surface);border:1px solid var(--border);padding:10px 16px;font-size:13px" onclick="btImprimirDirecto()">&#128424; Imprimir</button>
         <button class="btn" style="background:var(--surface);border:1px solid var(--border);padding:10px 16px;font-size:13px" onclick="enviarNominaEmail()">&#9993; Generar y enviar</button>
         <button class="btn" style="background:var(--primary);color:#fff;padding:10px 20px;font-size:13px" onclick="generarNominaPDF()">&#128438; Generar PDF y guardar</button></div></div>
   </div>
@@ -5705,6 +5706,12 @@ function btNum(v){
   var n=parseFloat(s); return isFinite(n)?n:0;
 }
 function btR2(n){return Math.round((+n||0)*100)/100;}
+function btR4(n){return Math.round((+n||0)*10000)/10000;}
+function btP(n){ // precio: 2 decimales, o hasta 4 si hace falta (p. ej. precio por día 53,6333)
+  n=btR4(n); if(btR2(n)===n) return btE(n);
+  var neg=n<0, p=Math.abs(n).toFixed(4).replace(/0+$/,'').split('.');
+  return (neg?'-':'')+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+p[1];
+}
 function btE(n){ // 1.568,67
   n=btR2(n); var neg=n<0; var p=Math.abs(n).toFixed(2).split('.');
   return (neg?'-':'')+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+p[1];
@@ -5867,7 +5874,12 @@ function btTotales(){
 function btAuto(k,f,t){
   var ph=btPreuHora(f), fijo=f.tipus!=='horas';
   switch(k){
-    case 'sal': return {q:fijo?1:0,p:fijo?btR2(btNum(f.salari)):0};
+    case 'sal':
+      if(!fijo) return {q:0,p:0};
+      // Mes de alta o baja: días en alta × (sueldo mensual ÷ 30)
+      var da=btDiasAlta(f);
+      if(da.dias<da.dim) return {q:da.dias,p:btR4(btNum(f.salari)/30)};
+      return {q:1,p:btR2(btNum(f.salari))};
     case 'hor': return {q:fijo?0:t.n,p:ph};
     case 'hx': return {q:t.x,p:btR2(ph*1.4)};
     case 'noc': return {q:0,p:btR2(ph*0.2)};
@@ -5893,7 +5905,8 @@ function btCalc(){
   c.pagar=btR2(c.net+c.altres);
   // vacaciones (días) y bolsa de horas
   var prev=btAnterior(), pv=prev&&prev.datos&&prev.datos.vac, ph=prev&&prev.datos&&prev.datos.hb;
-  var auto={acum:pv?btNum(pv.saldo):0,gen:btR2(btNum(f.vac_any)/12),real:t.v};
+  // Vacaciones generadas: proporcionales a los días de alta dentro del mes (alta o baja a mitad de mes)
+  var auto={acum:pv?btNum(pv.saldo):0,gen:btR2(btNum(f.vac_any)/12*btFactorAlta(f)),real:t.v};
   c.vac={}; ['acum','gen','real'].forEach(function(k){c.vac[k]=BT.vac[k]!=null&&BT.vac[k]!==''?btNum(BT.vac[k]):auto[k];});
   c.vac.saldo=btR2(c.vac.acum+c.vac.gen-c.vac.real); c.vacAuto=auto;
   var autoH={acum:ph?btNum(ph.saldo):0,gen:0,real:0};
@@ -5901,6 +5914,22 @@ function btCalc(){
   c.hb.saldo=btR2(c.hb.acum+c.hb.gen-c.hb.real); c.hbAuto=autoH;
   c.t=t; c.f=f; c.ph=btPreuHora(f);
   return c;
+}
+function btDiasAlta(f){ // días naturales en alta dentro del mes, y días del mes
+  var y=+BT.anio, m=+BT.mes; if(!y||!m) return {dias:30,dim:30};
+  var dim=new Date(y,m,0).getDate(), ini=btIso(y,m,1), fin=btIso(y,m,dim);
+  var desde=(f.alta&&f.alta>ini)?f.alta:ini, hasta=(f.baixa&&f.baixa<fin)?f.baixa:fin;
+  if(hasta<desde) return {dias:0,dim:dim};
+  var p=function(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+  return {dias:Math.round((p(hasta)-p(desde))/86400000)+1,dim:dim};
+}
+function btFactorAlta(f){ // parte del mes en alta: 1 = mes completo
+  var y=+BT.anio, m=+BT.mes; if(!y||!m) return 1;
+  var dim=new Date(y,m,0).getDate(), ini=btIso(y,m,1), fin=btIso(y,m,dim);
+  var desde=(f.alta&&f.alta>ini)?f.alta:ini, hasta=(f.baixa&&f.baixa<fin)?f.baixa:fin;
+  if(hasta<desde) return 0;
+  var p=function(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+  return (Math.round((p(hasta)-p(desde))/86400000)+1)/dim;
 }
 function btAnterior(){ // última nómina (butlletí) anterior a este periodo
   if(!BT.p) return null; var clave=BT.anio+'-'+BT.mes;
@@ -5953,7 +5982,7 @@ function btActualizar(todo){
     ' · Precio hora: <b>'+btE(c.ph)+' €</b>';
   BT.conc.forEach(function(r,i){
     ['q','p'].forEach(function(k){var el=document.querySelector('.bt-ci[data-i="'+i+'"][data-f="'+k+'"]');
-      if(el&&(todo||!r['m'+k])&&document.activeElement!==el) el.value=r[k]===''||r[k]==null?'':String(btR2(btNum(r[k]))).replace('.',',');});
+      if(el&&(todo||!r['m'+k])&&document.activeElement!==el) el.value=r[k]===''||r[k]==null?'':String(k==='p'?btR4(btNum(r[k])):btR2(btNum(r[k]))).replace('.',',');});
     if($('bt-ct-'+i)) $('bt-ct-'+i).textContent=btE(r.total)+' €';
   });
   $('bt-r-fixa').textContent=btE(c.fixa)+' €'; $('bt-r-var').textContent=btE(c.vari)+' €'; $('bt-r-brut').textContent=btE(c.brut)+' €';
@@ -5996,7 +6025,7 @@ function btDatos(){
   return {v:1,sense_hores:sin,persona:BT.p?{id:BT.p.id||null,nombre:BT.p.nombre||c.f.nom_complet}:null,mes:BT.mes,anio:BT.anio,ficha:c.f,ph:c.ph,
     setmanes:sin?null:sem.map(function(s,i){return {dies:s.map(function(d){var o=BT.dias[d.iso]||{};return {iso:d.iso,d:d.d,fuera:d.fuera,h:d.fuera?'':(btCodi(o.h)||String(o.h||'').trim()),x:d.fuera?'':(o.x||''),fest:!!o.fest};}),n:c.t.setm[i].n,x:c.t.setm[i].x};}),
     tot:sin?{n:0,x:0}:{n:c.t.n,x:c.t.x},
-    conc:BT.conc.map(function(r){return {k:r.k,t:r.t,fixa:r.fixa,q:btR2(btNum(r.q)),p:btR2(btNum(r.p)),total:r.total,mq:r.mq,mp:r.mp};}),
+    conc:BT.conc.map(function(r){return {k:r.k,t:r.t,fixa:r.fixa,q:btR2(btNum(r.q)),p:btR4(btNum(r.p)),total:r.total,mq:r.mq,mp:r.mp};}),
     fixa:c.fixa,vari:c.vari,brut:c.brut,cass_pct:c.cass_pct,cass:c.cass,irpf_pct:c.irpf_pct,irpf:c.irpf,net:c.net,
     altres:BT.altres.filter(function(a){return a.t||btNum(a.imp);}).map(function(a){return {t:a.t,imp:btR2(btNum(a.imp))};}),altres_total:c.altres,pagar:c.pagar,
     vac:c.vac,hb:c.hb,vacMan:BT.vac,hbMan:BT.hb,obs:document.getElementById('bt-obs').value.trim()};
@@ -6057,7 +6086,7 @@ function btHTML(d){
   // conceptes
   h+='<table style="margin-top:3mm"><tr><td style="border:none;width:40%"></td><td style="width:19%">Quant.</td><td style="width:19%">Preu</td><td>TOTAL</td></tr>';
   var fix=d.conc.filter(function(r){return r.fixa;}), vari=d.conc.filter(function(r){return !r.fixa;});
-  var fila=function(r){return '<tr><td>'+X(r.t)+'</td><td class="r">'+H(r.q)+'</td><td class="r">'+E(r.p)+'</td><td class="r">'+E(r.total)+'</td></tr>';};
+  var fila=function(r){return '<tr><td>'+X(r.t)+(r.k==='sal'&&r.q&&r.q!==1?' ('+H(r.q)+' dies)':'')+'</td><td class="r">'+H(r.q)+'</td><td class="r">'+btP(r.p)+' €</td><td class="r">'+E(r.total)+'</td></tr>';};
   fix.forEach(function(r){h+=fila(r);}); h+='<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>';
   h+='<tr class="g"><td colspan="3">TOTAL PART FIXA</td><td class="r">'+E(d.fixa)+'</td></tr>';
   vari.forEach(function(r){h+=fila(r);});
@@ -6113,6 +6142,16 @@ function btVistaPrevia(){
   var ifr=document.getElementById('bt-prev-if'); ifr.srcdoc=html;
   var esc=function(){var cont=ifr.parentNode, s=Math.min(1,(cont.clientWidth-8)/800); ifr.style.transform='scale('+s+')'; cont.style.height=(1130*s+8)+'px';};
   esc(); setTimeout(esc,50);
+}
+function btImprimirDirecto(){ // imprime lo que se ve, sin guardar la nómina
+  if(!BT.anio) return;
+  var html=btHTMLA(btDatos());
+  var old=document.getElementById('bt-print-if'); if(old) old.remove();
+  var ifr=document.createElement('iframe'); ifr.id='bt-print-if';
+  ifr.setAttribute('style','position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden');
+  document.body.appendChild(ifr);
+  var doc=ifr.contentWindow.document; doc.open(); doc.write(html); doc.close();
+  setTimeout(function(){ try{ ifr.contentWindow.focus(); ifr.contentWindow.print(); }catch(e){ var w=window.open('','_blank'); if(w) btImprimir(w,html); else toast('Permite las ventanas emergentes para imprimir'); } },400);
 }
 function btCerrarPrevia(){var m=document.getElementById('bt-prev'); if(m)m.innerHTML='';}
 function btValidar(){
@@ -6199,15 +6238,17 @@ function btHTMLA(d){
     '.tots{display:flex;gap:8mm;justify-content:flex-end;margin-top:2mm;font-size:8.5pt;color:#6E6E6E}.tots b{color:#2B2B2B;font-size:10pt}'+
     '.lleg{font-size:6.6pt;color:#9C9C9C;margin-top:1.5mm}'+
     '.obs{margin-top:5mm;border-left:2px solid #EBD9CD;padding:1mm 0 1mm 3mm;font-size:8.5pt;white-space:pre-wrap}'+
-    '.peu{margin-top:auto;display:flex;gap:12mm;padding-top:6mm}.peu div{flex:1;border-top:1px solid #BDB2AA;padding-top:1.5mm;font-size:7.4pt;color:#8A8A8A}';
+    '.peu{margin-top:auto;display:flex;justify-content:center;gap:24mm;padding-top:6mm}.peu div{flex:0 0 62mm;border-top:1px solid #BDB2AA;padding-top:1.5mm;font-size:7.4pt;color:#8A8A8A;text-align:center}'+
+    // En pantalla (vista previa y ventana): la hoja A4 centrada, con sus márgenes; al imprimir manda @page
+    '@media screen{html,body{background:#fff}.hoja{width:210mm;min-height:297mm;padding:11mm 12mm;margin:0 auto}}';
   var h='<!doctype html><html><head><meta charset="utf-8"><title>Nomina_'+X((d.persona&&d.persona.nombre||f.nom_complet||'').replace(/\s+/g,'_'))+'_'+d.anio+'-'+d.mes+'</title><style>'+css+'</style></head><body><div class="hoja">';
   h+='<div class="cap"><div class="logo">'+btLogoSVG()+'</div><div class="tit"><div class="k">Butlletí de salari'+(sinHores?'':' i compte d\'hores')+'</div><div class="m">'+BT_MESOS[+d.mes]+' '+X(d.anio)+'</div></div></div>';
   h+='<div class="emp"><span>'+X(BT_EMPRESA.nom)+' · '+X(BT_EMPRESA.adreca)+' · '+X(BT_EMPRESA.tel)+'</span><span>Núm. declarant CASS: <b style="color:#2B2B2B">'+X(BT_EMPRESA.declarant)+'</b></span></div>';
   var camp=function(k,v,cl){return '<div><div class="k2">'+k+'</div><div class="v'+(cl?' '+cl:'')+'">'+(X(v)||'—')+'</div></div>';};
   h+='<div class="treb">'+camp('Treballador/a',(f.nom_complet||'').toUpperCase(),'gran')+camp('Núm. CASS',f.cass)+camp('Càrrec',f.carrec)+camp('Codi CNO',f.cno)+
-     camp('Alta CASS',btDataCat(f.alta))+camp('Baixa CASS',btDataCat(f.baixa))+camp('Preu hora',(function(){var ph=d.sense_hores?((d.conc.filter(function(r){return r.k==='hor'&&r.q;})[0]||{}).p||0):d.ph;return ph?btE(ph)+' €':'';})())+camp('Període',BT_MESOS[+d.mes]+' '+d.anio)+'</div>';
+     camp('Alta CASS',btDataCat(f.alta))+camp('Baixa CASS',btDataCat(f.baixa))+(btNum(f.preu_hora)>0?camp('Preu hora',btE(btR2(btNum(f.preu_hora)))+' €'):'')+camp('Període',BT_MESOS[+d.mes]+' '+d.anio)+'</div>';
   // conceptes: només els que tenen import (més el sou fix)
-  var fila=function(r){return '<tr><td>'+X(r.t)+'</td><td class="q">'+H(r.q)+'</td><td class="p">'+btE(r.p)+'</td><td>'+E(r.total)+'</td></tr>';};
+  var fila=function(r){return '<tr><td>'+X(r.t)+(r.k==='sal'&&r.q&&r.q!==1?' ('+H(r.q)+' dies)':'')+'</td><td class="q">'+H(r.q)+'</td><td class="p">'+btP(r.p)+'</td><td>'+E(r.total)+'</td></tr>';};
   var vis=function(r){return r.total||r.k==='sal'&&r.q;};
   h+='<div class="cos"><div class="esq"><h2>Detall</h2><table class="conc"><tr><th>Concepte</th><th>Quant.</th><th>Preu</th><th>Import</th></tr>';
   d.conc.filter(function(r){return r.fixa&&vis(r);}).forEach(function(r){h+=fila(r);});
